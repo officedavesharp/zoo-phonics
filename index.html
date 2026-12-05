@@ -127,8 +127,6 @@ body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-seri
 .treatBadge b{font:700 calc(var(--u)*2.1)/1 Fredoka,sans-serif;color:var(--ink);margin-left:.25em;vertical-align:middle}
 .zooAnimal{position:absolute;font-size:calc(var(--u)*7.5);line-height:1;margin:-.5em 0 0 -.5em;cursor:pointer;z-index:5;animation:bob 3s ease-in-out infinite;animation-delay:var(--d,0s)}
 .legacy .eye,.legacy .keeper .arm,.legacy .monkey .tail,.legacy .hippo .mouth{animation:none!important}
-.golden{filter:drop-shadow(0 0 calc(var(--u)*1.2) #ffd23f)}
-.crown{position:absolute;left:0;right:0;top:-18%;text-align:center;font-size:calc(var(--u)*3.4);line-height:1;pointer-events:none}
 .hbtn::after{content:'';position:absolute;top:-8%;right:-8%;bottom:-8%;left:-8%;border-radius:50%;background:conic-gradient(var(--red) calc(var(--p,0)*360deg),transparent 0);-webkit-mask:radial-gradient(circle,transparent 64%,#000 65%);mask:radial-gradient(circle,transparent 64%,#000 65%);pointer-events:none}
 #sayBtn .ic-stop{display:none}
 #sayBtn.stop .ic-stop{display:block}
@@ -245,7 +243,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   const LEGACY = /[?&]legacy\b/.test(location.search);
   const STANDALONE = !!navigator.standalone || /[?&]standalone\b/.test(location.search);
   if (STANDALONE) document.documentElement.classList.add("standalone");
-  const BUILD = "05 Dec 2026, 20:24";
+  const BUILD = "05 Dec 2026, 20:26";
   if (!window.PointerEvent || LEGACY) {
     const fire = (type, ev) => {
       const pt = ev.changedTouches && ev.changedTouches[0] || ev;
@@ -1746,11 +1744,6 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
         g.textContent = byId[id].pic;
         g.classList.add("picg");
       }
-      if (i === 0 && Math.random() < 1 / 3) {
-        d._crown = true;
-        d.classList.add("golden");
-        d.append(el("div", "crown", "👑"));
-      }
       d._home = spots[i];
       d._miss = 0;
       d.style.zIndex = Math.round(spots[i][1]);
@@ -1803,7 +1796,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
             d.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], { duration: 600 });
             hop(keeper, 12, 1);
             setTimeout(() => burst(pool._x, pool._y - 4), 560);
-            maybeGolden(d._crown);
+            maybeGolden();
             flyTo(d, pool._x + rnd(-7, 7), pool._y + rnd(-4, 0), 600, 12);
             setTimeout(sfx.splash, 560);
             pools.forEach((p) => p._sign.classList.remove("hint"));
@@ -1987,12 +1980,6 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
         popIn(e, i * 80);
         return e;
       });
-      if (Math.random() < 1 / 3) {
-        const ge = eggs.find((e) => e.dataset.id === target);
-        ge._gold = true;
-        ge.classList.add("golden");
-        ge.querySelector("circle:nth-of-type(1)") && ge.querySelectorAll("circle")[0].setAttribute("fill", "#ffe066");
-      }
       const q = "Find all the eggs that say ".concat(snd(T), "!");
       ask(h === 0 ? "".concat(q, " ").concat(like(T)) : q, q);
       await new Promise((res) => {
@@ -2023,7 +2010,6 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
               logEvent({ tgt: target, pick: target, opts, ok: true, try: miss + 1, rt, idles });
               burst(e._x, e._y, 6);
               turtle.animate([0, -4, 0, -3, 0].map((v) => ({ transform: "rotate(".concat(v, "deg)") })), { duration: 600 });
-              if (e._gold) maybeGolden(true);
               e._got = true;
               e.classList.remove("hint");
               record(target, miss === 0, { k: opts.length, speed: speedCredit(rt, idles) });
