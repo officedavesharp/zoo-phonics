@@ -1,6 +1,7 @@
 'use strict';
-// Zoo Phonics server: serves the game and keeps each family's progress, so every device shares it.
-// No dependencies. Progress lives in DATA_DIR/progress/<FAMILYCODE>.json (the previous copy in .prev.json).
+// Zoo Phonics server: serves the game and keeps the one player's progress, so every device shares it.
+// No dependencies. Progress lives in DATA_DIR/progress/progress.json; the copy it replaced is progress.prev.json,
+// and an hourly snapshot goes to DATA_DIR/progress/history/ (the newest 72 are kept).
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -8,17 +9,19 @@ const path = require('path');
 const PORT = Number(process.env.PORT) || 8080;
 const PUBLIC = path.join(__dirname, 'public');
 const DATA = path.join(process.env.DATA_DIR || '/data', 'progress');
+const FILE = path.join(DATA, 'progress.json');
+const HISTORY = path.join(DATA, 'history');
+const KEEP_SNAPSHOTS = 72;
 const MAX_BODY = 128 * 1024;
-const CODE = /^[A-Z0-9]{8,16}$/;
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json',
   '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg', '.png': 'image/png', '.md': 'text/plain; charset=utf-8',
 };
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' };
 
-fs.mkdirSync(DATA, { recursive: true });
+fs.mkdirSync(HISTORY, { recursive: true });
 
-// Small per-IP limit on the progress API: plenty for a family, slow for anyone guessing codes.
+// Small per-IP limit on the progress API: plenty for the family's devices, slow for anything abusive.
 const hits = new Map();
 function limited(ip) {
   const now = Date.now(), h = hits.get(ip) || { n: 0, reset: now + 10 * 60e3 };
@@ -37,16 +40,24 @@ const json = (res, status, obj) => send(res, status, obj, { 'Content-Type': 'app
 
 function readJson(file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } }
 
-function progress(req, res, code) {
+// Keep an hourly copy so a bad overwrite can always be rolled back by hand.
+function snapshot() {
+  try {
+    const names = fs.readdirSync(HISTORY).filter(n => n.endsWith('.json')).sort();
+    const last = names[names.length - 1];
+    if (last && Date.now() - fs.statSync(path.join(HISTORY, last)).mtimeMs < 3600e3) return;
+    fs.copyFileSync(FILE, path.join(HISTORY, 'progress-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json'));
+    names.slice(0, Math.max(0, names.length + 1 - KEEP_SNAPSHOTS)).forEach(n => fs.unlinkSync(path.join(HISTORY, n)));
+  } catch (e) { console.error('snapshot failed', e.message); }
+}
+
+function progress(req, res) {
   if (req.method === 'OPTIONS') return send(res, 204, '', CORS);
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   if (limited(ip)) return json(res, 429, { error: 'slow down' });
-  code = decodeURIComponent(code).toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (!CODE.test(code)) return json(res, 400, { error: 'bad family code' });
-  const file = path.join(DATA, code + '.json');
 
   if (req.method === 'GET') {
-    const saved = readJson(file);
+    const saved = readJson(FILE);
     return saved ? json(res, 200, saved) : json(res, 404, { error: 'no progress yet' });
   }
   if (req.method !== 'PUT') return json(res, 405, { error: 'method not allowed' });
@@ -60,17 +71,17 @@ function progress(req, res, code) {
     if (!body || typeof body !== 'object' || Array.isArray(body) || typeof body.sounds !== 'object' || !Number.isFinite(body.updatedAt)) {
       return json(res, 400, { error: 'not Zoo Phonics progress' });
     }
-    const current = readJson(file);
-    // Last writer wins by the time the progress changed; an older copy from another device is refused,
-    // and the newer saved copy is sent back so that device can catch up.
+    const current = readJson(FILE);
+    // Newest wins: an older copy (say from a device that was offline) is refused, and the newer saved
+    // copy is sent back so that device can catch up.
     if (current && Number(current.updatedAt) > body.updatedAt) return json(res, 409, current);
     try {
-      if (current) fs.copyFileSync(file, path.join(DATA, code + '.prev.json'));
-      const tmp = file + '.' + process.pid + '.tmp';
+      if (current) { fs.copyFileSync(FILE, path.join(DATA, 'progress.prev.json')); snapshot(); }
+      const tmp = FILE + '.' + process.pid + '.tmp';
       fs.writeFileSync(tmp, JSON.stringify(body));
-      fs.renameSync(tmp, file);
+      fs.renameSync(tmp, FILE);
     } catch (e) {
-      console.error('save failed', code, e.message);
+      console.error('save failed', e.message);
       return json(res, 500, { error: 'could not save' });
     }
     json(res, 200, { ok: true, updatedAt: body.updatedAt });
@@ -96,7 +107,6 @@ function serveFile(req, res, pathname) {
 http.createServer((req, res) => {
   const { pathname } = new URL(req.url, 'http://x');
   if (pathname === '/healthz') return send(res, 200, 'ok', { 'Content-Type': 'text/plain' });
-  const m = pathname.match(/^\/api\/progress\/([^/]+)$/);
-  if (m) return progress(req, res, m[1]);
+  if (pathname === '/api/progress') return progress(req, res);
   serveFile(req, res, pathname);
-}).listen(PORT, process.env.HOST || undefined, () => console.log(`Zoo Phonics on :${PORT}, progress in ${DATA}`));
+}).listen(PORT, process.env.HOST || undefined, () => console.log(`Zoo Phonics on :${PORT}, progress in ${FILE}`));

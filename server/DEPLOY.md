@@ -4,8 +4,10 @@
 - Public address: **https://zoo.89-167-87-128.sslip.io/** (HTTPS from the giveaway bot's Caddy).
 - Code: `/opt/zoo-phonics` (this repo). Container `zoophonics` (`server/docker-compose.yml`), 128 MB / 0.25 CPU,
   on the `giveaway-bot_default` network so Caddy can reach it, plus `127.0.0.1:8096` on the host for checks.
-- Progress: `/opt/zoo-phonics/server/data/progress/<FAMILYCODE>.json` (the previous copy in `.prev.json`).
-  Owned by uid 1000 (the container's `node` user).
+- Progress (one player, shared by every device): `/opt/zoo-phonics/server/data/progress/progress.json`.
+  The copy it replaced is `progress.prev.json`; hourly snapshots (newest 72) are in `progress/history/`.
+  To roll back, copy a snapshot over `progress.json` and set its `updatedAt` to the current time in ms
+  (otherwise a device with newer progress overwrites it). Owned by uid 1000 (the container's `node` user).
 
 ## Caddy
 

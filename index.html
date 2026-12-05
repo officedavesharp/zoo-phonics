@@ -65,6 +65,15 @@ body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-seri
 @keyframes pulse{50%{transform:scale(1.08)}}
 @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
 @keyframes floatUp{to{transform:translateY(-300%);opacity:0}}
+/* game picker: five big picture tiles */
+.picker{position:absolute;left:0;right:0;top:calc(var(--u)*10);bottom:calc(var(--u)*2);display:flex;align-items:center;justify-content:center;z-index:10}
+.tile{width:calc(var(--u)*17.2);margin:0 calc(var(--u)*.8);background:#fff;border-radius:calc(var(--u)*2.2);border:calc(var(--u)*.5) solid #fff;box-shadow:0 calc(var(--u)*.7) 0 #0003;cursor:pointer;overflow:hidden;transition:transform .2s}
+.tile .art{position:relative;height:calc(var(--u)*19);border-radius:calc(var(--u)*1.7) calc(var(--u)*1.7) 0 0;overflow:hidden}
+.tile .a{position:absolute}
+.tile .a svg{display:block;width:100%;height:auto;overflow:visible}
+.tile .blk{width:32%;height:27%;border-radius:calc(var(--u)*.6);box-shadow:inset 0 calc(var(--u)*-.4) 0 #0003}
+.tile .lbl{font:700 calc(var(--u)*2.1)/1 Fredoka,sans-serif;text-align:center;padding:calc(var(--u)*1.1) 0 calc(var(--u)*1.3);color:var(--ink)}
+.tile.picked{transform:scale(1.08);box-shadow:0 0 0 calc(var(--u)*.6) var(--sun),0 calc(var(--u)*.7) 0 #0003}
 .banner{position:absolute;left:0;right:0;top:20%;margin-top:-.5em;text-align:center;font:700 calc(var(--u)*6.4)/1 Fredoka,sans-serif;color:#fff;-webkit-text-stroke:calc(var(--u)*.5) var(--ink);paint-order:stroke fill;z-index:40;animation:pop .5s ease-out;white-space:nowrap;pointer-events:none}
 .conf{position:absolute;width:calc(var(--u)*1);height:calc(var(--u)*1.6);border-radius:2px;z-index:45;pointer-events:none}
 .heart{position:absolute;font-size:calc(var(--u)*4);z-index:45;animation:floatUp 1.8s ease-out forwards;pointer-events:none}
@@ -372,7 +381,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   async function save() {
     P.updatedAt = Date.now();
     saveLocal();
-    Family.push();
+    Sync.push();
     if (!cloudRef) return;
     if (saving) {
       again = true;
@@ -410,12 +419,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     }
   }
   const SYNC_HOST = "zoo.89-167-87-128.sslip.io";
-  const FAMILY_KEY = "zooPhonics.family";
-  const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const cleanCode = (c) => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-  const prettyCode = (c) => c.replace(/(.{4})(?=.)/g, "$1-");
-  const Family = {
-    code: "",
+  const Sync = {
     lastSync: 0,
     error: "",
     pushing: false,
@@ -423,10 +427,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     off: false,
     // Same server when the game is served from it (or a local test copy); otherwise call it across sites.
     api() {
-      return (location.hostname === SYNC_HOST || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "" : "https://" + SYNC_HOST) + "/api/progress/" + this.code;
-    },
-    link() {
-      return "https://" + SYNC_HOST + "/?family=" + this.code;
+      return (location.hostname === SYNC_HOST || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "" : "https://" + SYNC_HOST) + "/api/progress";
     },
     init() {
       if (window.claude && window.claude.use) {
@@ -437,49 +438,9 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
         if (!document.hidden) this.pull();
       });
       window.addEventListener("online", () => this.push());
-      const fromUrl = cleanCode((location.search.match(/[?&]family=([^&#]+)/) || [])[1]);
-      let stored = "";
-      try {
-        stored = cleanCode(localStorage.getItem(FAMILY_KEY));
-      } catch {
-      }
-      if (fromUrl.length >= 8 && fromUrl !== stored) this.join(fromUrl);
-      else {
-        this.code = stored;
-        this.pull();
-      }
+      this.pull();
     },
-    setCode(c) {
-      this.code = c;
-      try {
-        if (c) localStorage.setItem(FAMILY_KEY, c);
-        else localStorage.removeItem(FAMILY_KEY);
-      } catch {
-      }
-    },
-    // Join an existing family: the progress saved there replaces this device's. A new code starts from this device's.
-    async join(c) {
-      this.setCode(c);
-      const remote = await this.get();
-      if (remote) this.adopt(remote, true);
-      else if (remote === null) this.push();
-      refreshFamily();
-    },
-    create() {
-      const r = new Uint32Array(8);
-      crypto.getRandomValues(r);
-      let c = "";
-      for (let i = 0; i < r.length; i++) c += CODE_CHARS[r[i] % CODE_CHARS.length];
-      this.setCode(c);
-      this.push();
-      return c;
-    },
-    unlink() {
-      this.setCode("");
-      this.error = "";
-      this.lastSync = 0;
-    },
-    // Resolves the saved progress, null when this code has none yet, or undefined when the server can't be reached.
+    // Resolves the saved progress, null when there is none yet, or undefined when the server can't be reached.
     async get() {
       try {
         const r = await fetch(this.api(), { cache: "no-store" });
@@ -493,31 +454,30 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
         return d;
       } catch (e) {
         this.error = "Could not reach the server. It will try again.";
-        refreshFamily();
+        refreshSync();
         return void 0;
       }
     },
     ok() {
       this.error = "";
       this.lastSync = Date.now();
-      refreshFamily();
+      refreshSync();
     },
-    adopt(d, force) {
-      if (!d || typeof d !== "object") return;
-      if (!force && (d.updatedAt || 0) <= (P.updatedAt || 0)) return;
+    adopt(d) {
+      if (!d || typeof d !== "object" || (d.updatedAt || 0) <= (P.updatedAt || 0)) return;
       P = normalize(JSON.parse(JSON.stringify(d)));
       saveLocal();
       Voice.pickDevice();
       if (screenName === "home" && !L) renderHome();
     },
     async pull() {
-      if (!this.code || this.off || L) return;
+      if (this.off || L) return;
       const d = await this.get();
       if (d && (d.updatedAt || 0) > (P.updatedAt || 0)) this.adopt(d);
       else if (d !== void 0 && P.updatedAt && (!d || P.updatedAt > (d.updatedAt || 0))) this.push();
     },
     async push() {
-      if (!this.code || this.off) return;
+      if (this.off || !P.updatedAt) return;
       if (this.pushing) {
         this.again = true;
         return;
@@ -531,8 +491,8 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
         } else if (!r.ok) throw new Error("HTTP " + r.status);
         this.ok();
       } catch (e) {
-        this.error = "Not synced yet (offline?). It will try again.";
-        refreshFamily();
+        this.error = "Not saved to the server yet (offline?). It will try again.";
+        refreshSync();
       }
       this.pushing = false;
       if (this.again) {
@@ -545,33 +505,16 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     const s = (Date.now() - ts) / 1e3;
     return s < 60 ? "just now" : s < 3600 ? Math.round(s / 60) + " min ago" : Math.round(s / 3600) + " h ago";
   }
-  function refreshFamily() {
-    const box = document.getElementById("famBox");
+  function refreshSync() {
+    const box = document.getElementById("syncBox");
     if (!box) return;
-    if (Family.off) {
-      box.innerHTML = '<p class="how">On this page her progress follows your Claude account. To share it with the iPad and other devices, use the Zoo Phonics website version and a family code.</p>';
+    if (Sync.off) {
+      box.innerHTML = '<p class="how">On this page her progress follows your Claude account. The Zoo Phonics website keeps one shared progress on our server for every other device.</p>';
       return;
     }
-    const status2 = Family.error ? '<span style="color:#c0392b">'.concat(Family.error, "</span>") : Family.lastSync ? "Synced ".concat(ago2(Family.lastSync), ".") : "";
-    if (Family.code) {
-      box.innerHTML = '<p>Family code: <b style="font-size:22px;letter-spacing:.06em">'.concat(prettyCode(Family.code), "</b> &nbsp;").concat(status2, '</p>\n      <p class="how">Open this link on each device and they\'ll all share her progress (on an iPad, open it in Safari, then Share › Add to Home Screen):<br><a href="').concat(Family.link(), '">').concat(Family.link(), '</a></p>\n      <p><button class="btn sm" id="famSync">Sync now</button> <button class="btn sm" id="famUnlink">Unlink this device</button></p>');
-      $("#famSync").onclick = () => Family.pull();
-      $("#famUnlink").onclick = () => {
-        Family.unlink();
-        refreshFamily();
-      };
-    } else {
-      box.innerHTML = '<p class="how">Make a family code to keep her progress on our server and share it between the iPad, computer and phone.</p>\n      <p><button class="btn sm" id="famNew">Create a family code</button></p>\n      <p class="sets" style="grid-template-columns:minmax(0,260px) auto;align-items:end"><label for="famCode">Already have a code?<input id="famCode" autocomplete="off" autocapitalize="characters" placeholder="ABCD-EFGH"></label><button class="btn sm" id="famJoin">Link this device</button></p>\n      <p class="how">Linking replaces this device\'s progress with the family\'s.</p>';
-      $("#famNew").onclick = () => {
-        Family.create();
-        refreshFamily();
-      };
-      $("#famJoin").onclick = () => {
-        const c = cleanCode($("#famCode").value);
-        if (c.length >= 8) Family.join(c);
-        else $("#famCode").focus();
-      };
-    }
+    const status2 = Sync.error ? '<span style="color:#c0392b">'.concat(Sync.error, "</span>") : Sync.lastSync ? "Saved to the server ".concat(ago2(Sync.lastSync), ".") : "Checking the server…";
+    box.innerHTML = '<p class="how">Her progress is kept on our server, so it\'s the same on every device that plays: <a href="https://'.concat(SYNC_HOST, '/">https://').concat(SYNC_HOST, "/</a></p>\n    <p>").concat(status2, ' <button class="btn sm" id="syncNow">Sync now</button></p>');
+    $("#syncNow").onclick = () => Sync.pull();
   }
   const VOICE_INDEX = (
     /*VOICE_INDEX*/
@@ -1661,26 +1604,71 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     $("#cap").hidden = true;
   }
   function renderDots() {
-    $("#dots").innerHTML = L.games.map((_, i) => '<i class="dot'.concat(i < L.done ? " on" : "", '"></i>')).join("");
+    $("#dots").innerHTML = Array.from({ length: L.total }, (_, i) => '<i class="dot'.concat(i < L.done ? " on" : "", '"></i>')).join("");
   }
-  function chooseGames(k) {
-    let g = shuffle(Object.keys(GAMES));
-    if (g[0] === P.lastGame) g.push(g.shift());
+  const blk = (l, t, c) => '<div class="a blk" style="left:'.concat(l, "%;top:").concat(t, "%;background:").concat(c, '"></div>');
+  const art = (svg, l, t, w) => '<div class="a" style="left:'.concat(l, "%;top:").concat(t, "%;width:").concat(w, '%">').concat(svg, "</div>");
+  const PICKS = [
+    ["penguins", "Penguins", "linear-gradient(#bfe6ff 0 46%,#eef8ff 46%)", () => art(SVG.pool, -8, 58, 78) + art(SVG.peng, 40, 16, 48)],
+    ["frog", "Frog hop", "linear-gradient(#bfe6ff 0 28%,#4fb6e8 28%)", () => art(SVG.pad, 6, 56, 88) + art(SVG.frog, 21, 30, 58)],
+    ["monkey", "Monkey tower", "linear-gradient(#bfe6ff 0 52%,#86cf5c 52%)", () => blk(10, 63, "#ff6b6b") + blk(10, 36, "#4dabf7") + art(SVG.bananas, 8, 6, 32) + art(SVG.monkey, 46, 40, 50)],
+    ["hippo", "Hungry hippo", "linear-gradient(#bfe6ff 0 50%,#4fb6e8 50%)", () => art(SVG.hippo, 6, 20, 88) + art(SVG.apple, 66, 66, 26)],
+    ["turtle", "Turtle eggs", "linear-gradient(#9fdcff 0 26%,#f3d9a4 26%)", () => art(SVG.turtle, 2, 40, 74) + art(SVG.egg, 72, 58, 22) + art(SVG.egg, 58, 76, 18)]
+  ];
+  function sayIfRecorded(text, isPrompt) {
+    if (!Voice.builtIn() || clipParts(text).every((p) => CLIPS[p])) {
+      if (isPrompt) lastPrompt = text;
+      return Voice.say(text);
+    }
+    if (isPrompt) lastPrompt = "";
+    showCap(text);
+  }
+  function pickGame() {
     const force = (location.search.match(/[?&]game=(\w+)/) || [])[1];
-    if (force && GAMES[force]) g = [force, ...g.filter((x) => x !== force)];
-    return g.slice(0, Math.max(1, Math.min(5, k)));
+    if (force && GAMES[force] && !L.forced) {
+      L.forced = true;
+      return Promise.resolve(force);
+    }
+    setScene("zoo");
+    const box = el("div", "picker");
+    PICKS.forEach(([key, label, bg, draw]) => {
+      const t = el("div", "tile", '<div class="art" style="background:'.concat(bg, '">').concat(draw(), '</div><div class="lbl">').concat(label, "</div>"));
+      t.dataset.game = key;
+      box.append(t);
+    });
+    $("#layer").append(box);
+    const q = "Which game do you want to play?";
+    sayIfRecorded(q, true);
+    return new Promise((resolve) => {
+      box.querySelectorAll(".tile").forEach((t) => {
+        t.onpointerdown = (e) => {
+          e.preventDefault();
+          if (box._picked || !live()) return;
+          box._picked = true;
+          t.classList.add("picked");
+          sfx.good();
+          const name = PICKS.find((p) => p[0] === t.dataset.game)[1] + "!";
+          sayIfRecorded(name);
+          setTimeout(() => resolve(t.dataset.game), 900);
+        };
+      });
+    }).then((g) => {
+      chk();
+      return g;
+    });
   }
   async function runLesson() {
     const run = ++RUN;
     L = planLesson();
     L.run = run;
-    L.games = chooseGames(P.settings.games);
+    L.total = Math.max(1, Math.min(8, P.settings.games));
     L.done = 0;
     showScreen("game");
     renderDots();
     try {
       for (const id of L.newOnes) await introSound(id);
-      for (const g of L.games) {
+      while (L.done < L.total) {
+        const g = await pickGame();
         try {
           await GAMES[g]();
         } catch (e) {
@@ -1856,7 +1844,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       const s = S(c.id), [cls, lab] = status(s);
       return '<tr><td class="g">'.concat(c.id, "</td><td>").concat(c.pic, " ").concat(c.word, '</td><td><span class="chip ').concat(cls, '">').concat(lab, '</span></td><td><div class="bar"><i style="width:').concat(Math.round(s.m * 100), '%"></i></div></td><td>').concat(s.ok, "/").concat(s.n, "</td><td>").concat(s.intro ? s.box : "–", "</td><td>").concat(s.intro && s.n ? ago(s.due) : "–", '</td><td><button class="btn sm" data-hear="').concat(c.id, '">Hear</button> ').concat(isKnown(s) ? "" : '<button class="btn sm" data-know="'.concat(c.id, '">She knows it</button>'), "</td></tr>");
     }).join("");
-    pn.innerHTML = '<div class="pp" role="dialog" aria-label="Grown-ups">\n    <header><h2>Grown-ups</h2><button class="btn primary" id="ppDone">Back to the zoo</button></header>\n    <p class="sum">'.concat(P.lessons, " lessons played · ").concat(ids.length, " sounds introduced · ").concat(known, " known. ").concat(nx ? "Next new sound: <b>".concat(nx.id, "</b> (").concat(nx.word, ").") : ids.length < CURRICULUM.length ? "Two-letter sounds unlock once all 26 single letters are known." : "Every sound is unlocked.", '</p>\n    <h3>Settings</h3>\n    <div class="sets">\n      <label for="setVoice">Voice<select id="setVoice"><option value="natasha">Our recorded voice (built in)</option><option value="device">This device\'s voice</option>').concat(Voice.tts ? voiceOpts.map(([v, l]) => '<option value="'.concat(v, '">').concat(l, "</option>")).join("") : "", '</select></label>\n      <label for="setDev">Device voice<select id="setDev"><option value="">Best Australian female (auto)</option></select></label>\n      <label for="setRate">Speaking speed<input id="setRate" type="range" min="0.7" max="1.1" step="0.05"></label>\n      <label for="setPer">Questions per game<select id="setPer">').concat([3, 4, 5, 6].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n      <label for="setGames">Games per lesson<select id="setGames">').concat([2, 3, 4, 5].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n    </div>\n    <p><button class="btn sm" id="testVoice">Test the voice</button> <span id="voiceNote" class="how"></span></p>\n    <h3>Use on other devices</h3>\n    <div id="famBox"></div>\n    <h3>Her sounds</h3>\n    <div class="tbl"><table><thead><tr><th>Sound</th><th>Keyword</th><th>Status</th><th>Mastery</th><th>Right first time</th><th>Level</th><th>Next review</th><th></th></tr></thead><tbody>').concat(rows, '</tbody></table></div>\n    <h3>How it decides what to teach</h3>\n    <p class="how">Every answer updates a mastery score for that sound; only the first tap of each question counts. A wrong pick also lowers the score of the letter she picked a little (picking "a" when asked for "s" suggests she isn\'t sure of "a" either). Each lesson focuses on the three sounds that most need work (new, shaky or due for review) and mixes in sounds she already knows. Sounds she gets right climb levels and come back less often: 5 minutes, 4 hours, 1 day, 3 days, then a week. A new sound arrives only when every sound so far has been tried at least 6 times and no more than one is still shaky. Two-letter sounds (sh, ch, ee…) wait until all 26 single letters are known. Progress is saved on this device').concat(cloudRef ? " and to your Claude account, so it follows you between devices" : Family.code ? " and on our server under your family code, so every linked device shares it" : "", '.</p>\n    <h3>Start again</h3>\n    <p><button class="btn danger" id="reset">Erase all progress</button></p>\n  </div>');
+    pn.innerHTML = '<div class="pp" role="dialog" aria-label="Grown-ups">\n    <header><h2>Grown-ups</h2><button class="btn primary" id="ppDone">Back to the zoo</button></header>\n    <p class="sum">'.concat(P.lessons, " lessons played · ").concat(ids.length, " sounds introduced · ").concat(known, " known. ").concat(nx ? "Next new sound: <b>".concat(nx.id, "</b> (").concat(nx.word, ").") : ids.length < CURRICULUM.length ? "Two-letter sounds unlock once all 26 single letters are known." : "Every sound is unlocked.", '</p>\n    <h3>Settings</h3>\n    <div class="sets">\n      <label for="setVoice">Voice<select id="setVoice"><option value="natasha">Our recorded voice (built in)</option><option value="device">This device\'s voice</option>').concat(Voice.tts ? voiceOpts.map(([v, l]) => '<option value="'.concat(v, '">').concat(l, "</option>")).join("") : "", '</select></label>\n      <label for="setDev">Device voice<select id="setDev"><option value="">Best Australian female (auto)</option></select></label>\n      <label for="setRate">Speaking speed<input id="setRate" type="range" min="0.7" max="1.1" step="0.05"></label>\n      <label for="setPer">Questions per game<select id="setPer">').concat([3, 4, 5, 6].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n      <label for="setGames">Games per lesson<select id="setGames">').concat([2, 3, 4, 5].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n    </div>\n    <p><button class="btn sm" id="testVoice">Test the voice</button> <span id="voiceNote" class="how"></span></p>\n    <h3>Saving</h3>\n    <div id="syncBox"></div>\n    <h3>Her sounds</h3>\n    <div class="tbl"><table><thead><tr><th>Sound</th><th>Keyword</th><th>Status</th><th>Mastery</th><th>Right first time</th><th>Level</th><th>Next review</th><th></th></tr></thead><tbody>').concat(rows, '</tbody></table></div>\n    <h3>How it decides what to teach</h3>\n    <p class="how">Every answer updates a mastery score for that sound; only the first tap of each question counts. A wrong pick also lowers the score of the letter she picked a little (picking "a" when asked for "s" suggests she isn\'t sure of "a" either). Each lesson focuses on the three sounds that most need work (new, shaky or due for review) and mixes in sounds she already knows. Sounds she gets right climb levels and come back less often: 5 minutes, 4 hours, 1 day, 3 days, then a week. A new sound arrives only when every sound so far has been tried at least 6 times and no more than one is still shaky. Two-letter sounds (sh, ch, ee…) wait until all 26 single letters are known. Progress is saved on this device').concat(cloudRef ? " and to your Claude account, so it follows you between devices" : Sync.off ? "" : " and on our server, so every device that plays shares it", '.</p>\n    <h3>Start again</h3>\n    <p><button class="btn danger" id="reset">Erase all progress</button></p>\n  </div>');
     const sv = $("#setVoice");
     sv.value = P.settings.voice;
     if (!sv.value) sv.value = "natasha";
@@ -1903,7 +1891,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       save();
     };
     $("#testVoice").onclick = () => Voice.say("Hop to ".concat(snd(byId.s), ", ").concat(like(byId.s)));
-    refreshFamily();
+    refreshSync();
     $("#ppDone").onclick = () => {
       pn.hidden = true;
       renderHome();
@@ -1967,7 +1955,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     };
     renderHome();
     cloudInit();
-    Family.init();
+    Sync.init();
     (_c2 = (_b2 = (_a2 = window.claude) == null ? void 0 : _a2.hot) == null ? void 0 : _b2.snapshot) == null ? void 0 : _c2.call(_b2, () => ({ P: JSON.parse(JSON.stringify(P)) }));
   }
   ((_b = (_a = window.claude) == null ? void 0 : _a.hot) == null ? void 0 : _b.ready) ? window.claude.hot.ready(start) : start((_e = (_d = (_c = window.claude) == null ? void 0 : _c.hot) == null ? void 0 : _d.data) != null ? _e : {});
