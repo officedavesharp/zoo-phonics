@@ -25,15 +25,16 @@
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-#wrap{position:fixed;inset:0;display:grid;place-items:center}
+#wrap{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center}
 #stage{position:relative;overflow:hidden;background:#bfe9ff;border-radius:calc(var(--u)*1);box-shadow:0 10px 40px #0006;font-size:calc(var(--u)*1.6);touch-action:none;width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16));--u:calc(min(100vw,calc(100vh*16/9))/100)}
 @supports (height:100dvh){#stage{width:min(100vw,calc(100dvh*16/9));height:min(100dvh,calc(100vw*9/16));--u:calc(min(100vw,calc(100dvh*16/9))/100)}}
 #err{position:fixed;left:16px;right:16px;bottom:16px;z-index:200;background:#fff;color:#2b2340;border:3px solid #e2543a;border-radius:12px;padding:12px 16px;font:15px/1.4 system-ui,sans-serif;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
-.screen{position:absolute;inset:0}
-.bg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.obj{position:absolute;translate:-50% -50%;z-index:3;cursor:pointer}
+.screen{position:absolute;top:0;right:0;bottom:0;left:0}
+.bg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block}
+/* centred with negative margins set in obj(); older iPads (iOS 12) have no CSS translate property */
+.obj{position:absolute;z-index:3;cursor:pointer}
 .obj>svg{display:block;width:100%;height:auto;overflow:visible;pointer-events:none}
-.glyph{position:absolute;left:50%;top:50%;translate:-50% -50%;font-family:Andika,'Comic Sans MS',sans-serif;font-weight:700;line-height:1;color:var(--ink);pointer-events:none;white-space:nowrap}
+.glyph{position:absolute;left:0;right:0;top:50%;margin-top:-.5em;text-align:center;font-family:Andika,'Comic Sans MS',sans-serif;font-weight:700;line-height:1;color:var(--ink);pointer-events:none;white-space:nowrap}
 .pad .glyph{top:44%;font-size:calc(var(--u)*6.4*var(--k))}
 .peng .glyph{top:64%;font-size:calc(var(--u)*4.2*var(--k))}
 .sign .glyph{top:30%;font-size:calc(var(--u)*5.6*var(--k))}
@@ -64,44 +65,46 @@ body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-seri
 @keyframes pulse{50%{transform:scale(1.08)}}
 @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
 @keyframes floatUp{to{transform:translateY(-300%);opacity:0}}
-.banner{position:absolute;left:50%;top:20%;translate:-50% -50%;font:700 calc(var(--u)*6.4)/1 Fredoka,sans-serif;color:#fff;-webkit-text-stroke:calc(var(--u)*.5) var(--ink);paint-order:stroke fill;z-index:40;animation:pop .5s ease-out;white-space:nowrap;pointer-events:none}
+.banner{position:absolute;left:0;right:0;top:20%;margin-top:-.5em;text-align:center;font:700 calc(var(--u)*6.4)/1 Fredoka,sans-serif;color:#fff;-webkit-text-stroke:calc(var(--u)*.5) var(--ink);paint-order:stroke fill;z-index:40;animation:pop .5s ease-out;white-space:nowrap;pointer-events:none}
 .conf{position:absolute;width:calc(var(--u)*1);height:calc(var(--u)*1.6);border-radius:2px;z-index:45;pointer-events:none}
 .heart{position:absolute;font-size:calc(var(--u)*4);z-index:45;animation:floatUp 1.8s ease-out forwards;pointer-events:none}
 /* HUD */
-#hud{position:absolute;inset:0 0 auto 0;height:calc(var(--u)*8);display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--u)*1.6);z-index:60;pointer-events:none}
-#hud .side{display:flex;gap:calc(var(--u)*1.2);align-items:center;pointer-events:auto;min-width:calc(var(--u)*14)}
+#hud{position:absolute;top:0;left:0;right:0;height:calc(var(--u)*8);display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--u)*1.6);z-index:60;pointer-events:none}
+#hud .side{display:flex;align-items:center;pointer-events:auto;min-width:calc(var(--u)*14)}
 #hud .side.r{justify-content:flex-end}
+#hud .side>*+*{margin-left:calc(var(--u)*1.2)}
 .hbtn{width:calc(var(--u)*6);height:calc(var(--u)*6);border-radius:50%;border:0;background:#fff;box-shadow:0 calc(var(--u)*.4) 0 #0002;display:grid;place-items:center;cursor:pointer;position:relative;padding:0}
 .hbtn svg{width:58%;height:58%}
-.hbtn::after{content:'';position:absolute;inset:-8%;border-radius:50%;background:conic-gradient(var(--red) calc(var(--p,0)*360deg),transparent 0);-webkit-mask:radial-gradient(circle,transparent 64%,#000 65%);mask:radial-gradient(circle,transparent 64%,#000 65%);pointer-events:none}
+.hbtn::after{content:'';position:absolute;top:-8%;right:-8%;bottom:-8%;left:-8%;border-radius:50%;background:conic-gradient(var(--red) calc(var(--p,0)*360deg),transparent 0);-webkit-mask:radial-gradient(circle,transparent 64%,#000 65%);mask:radial-gradient(circle,transparent 64%,#000 65%);pointer-events:none}
 #sayBtn .ic-stop{display:none}
 #sayBtn.stop .ic-stop{display:block}
 #sayBtn.stop .ic-say{display:none}
-#dots{display:flex;gap:calc(var(--u)*1);pointer-events:none}
+#dots{display:flex;pointer-events:none}
+.dot+.dot{margin-left:calc(var(--u)*1)}
 .dot{width:calc(var(--u)*2.6);height:calc(var(--u)*2.6);border-radius:50%;background:#ffffff80;border:calc(var(--u)*.35) solid #fff}
 .dot.on{background:var(--sun)}
-#cap{position:absolute;top:calc(var(--u)*7.6);left:50%;translate:-50% 0;background:#ffffffe8;border-radius:99px;padding:.25em 1em;font-size:calc(var(--u)*1.5);z-index:55;max-width:60%;text-align:center;pointer-events:none;color:var(--ink)}
+#cap{position:absolute;top:calc(var(--u)*7.6);left:0;right:0;margin:0 auto;width:-webkit-fit-content;width:fit-content;background:#ffffffe8;border-radius:99px;padding:.25em 1em;font-size:calc(var(--u)*1.5);z-index:55;max-width:60%;text-align:center;pointer-events:none;color:var(--ink)}
 /* home */
 .title{position:absolute;left:3.5%;top:5%;z-index:5;pointer-events:none}
 .title h1{margin:0;font:700 calc(var(--u)*5.6)/1 Fredoka,sans-serif;color:#fff;-webkit-text-stroke:calc(var(--u)*.55) var(--ink);paint-order:stroke fill;letter-spacing:-.01em}
 .title p{margin:calc(var(--u)*.8) 0 0;font:600 calc(var(--u)*1.9)/1.2 Fredoka,sans-serif;color:var(--ink);background:#ffffffd0;display:inline-block;padding:.2em .7em;border-radius:99px}
-.node{position:absolute;translate:-50% -50%;width:calc(var(--u)*6.5);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:700 calc(var(--u)*2.4)/1 Fredoka,sans-serif;z-index:4;border:calc(var(--u)*.5) solid #fff;box-shadow:0 calc(var(--u)*.5) 0 #0003}
+.node{position:absolute;width:calc(var(--u)*6.5);height:calc(var(--u)*6.5);margin:calc(var(--u)*-3.25) 0 0 calc(var(--u)*-3.25);border-radius:50%;display:grid;place-items:center;font:700 calc(var(--u)*2.4)/1 Fredoka,sans-serif;z-index:4;border:calc(var(--u)*.5) solid #fff;box-shadow:0 calc(var(--u)*.5) 0 #0003}
 .node.done{background:var(--sun)}
 .node.done svg{width:60%}
 .node.future{background:#ffffffb0;color:#6b7a5a;border-color:#ffffffd0}
-.node.cur{width:calc(var(--u)*10.5);background:#51cf66;cursor:pointer;animation:pulse 1.4s ease-in-out infinite}
+.node.cur{width:calc(var(--u)*10.5);height:calc(var(--u)*10.5);margin:calc(var(--u)*-5.25) 0 0 calc(var(--u)*-5.25);background:#51cf66;cursor:pointer;animation:pulse 1.4s ease-in-out infinite}
 .node.cur svg{width:46%;margin-left:8%}
 .node.cur::after{content:'Play';position:absolute;top:104%;font:700 calc(var(--u)*2.4)/1 Fredoka,sans-serif;color:#fff;-webkit-text-stroke:calc(var(--u)*.35) var(--ink);paint-order:stroke fill}
-.stk{position:absolute;translate:-50% -50%;font-size:calc(var(--u)*3.6);line-height:1;z-index:3;animation:bob 2.6s ease-in-out infinite}
-.fsign{position:absolute;translate:-50% -50%;width:calc(var(--u)*5);height:calc(var(--u)*4.4);border-radius:calc(var(--u)*.8);background:#fff;border:calc(var(--u)*.35) solid #8a5a2b;display:grid;place-items:center;font-family:Andika,sans-serif;font-weight:700;font-size:calc(var(--u)*2.8);z-index:5;cursor:pointer}
+.stk{position:absolute;margin:-.5em 0 0 -.5em;font-size:calc(var(--u)*3.6);line-height:1;z-index:3;animation:bob 2.6s ease-in-out infinite}
+.fsign{position:absolute;margin:calc(var(--u)*-2.2) 0 0 calc(var(--u)*-2.5);width:calc(var(--u)*5);height:calc(var(--u)*4.4);border-radius:calc(var(--u)*.8);background:#fff;border:calc(var(--u)*.35) solid #8a5a2b;display:grid;place-items:center;font-family:Andika,sans-serif;font-weight:700;font-size:calc(var(--u)*2.8);z-index:5;cursor:pointer}
 .fsign.known{background:var(--sun)}
 .fsign.l2{font-size:calc(var(--u)*2.1)}
 .fsign.l3{font-size:calc(var(--u)*1.7)}
-.fmore{position:absolute;translate:-50% -50%;font:700 calc(var(--u)*1.8)/1 Fredoka,sans-serif;color:#fff;z-index:5;-webkit-text-stroke:calc(var(--u)*.3) var(--ink);paint-order:stroke fill}
-#turn{position:fixed;left:50%;bottom:16px;translate:-50% 0;background:#fff;color:var(--ink);padding:10px 16px;border-radius:99px;font:600 15px/1.2 Fredoka,sans-serif;z-index:70;box-shadow:0 4px 0 #0002}
+.fmore{position:absolute;margin-top:-.5em;font:700 calc(var(--u)*1.8)/1 Fredoka,sans-serif;color:#fff;z-index:5;-webkit-text-stroke:calc(var(--u)*.3) var(--ink);paint-order:stroke fill}
+#turn{position:fixed;left:0;right:0;margin:0 auto;width:-webkit-fit-content;width:fit-content;bottom:16px;background:#fff;color:var(--ink);padding:10px 16px;border-radius:99px;font:600 15px/1.2 Fredoka,sans-serif;z-index:70;box-shadow:0 4px 0 #0002}
 /* parent panel: a normal page, not scaled */
-#parent{position:fixed;inset:0;z-index:100;background:#1b3d24cc;display:grid;place-items:center;padding:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-user-select:text;user-select:text}
-.pp{background:#fffdf5;width:min(980px,100%);max-height:100%;overflow:auto;border-radius:18px;padding:22px clamp(16px,3vw,32px) 28px;font:16px/1.5 Fredoka,system-ui,sans-serif;color:var(--ink);box-shadow:0 20px 60px #0006}
+#parent{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;background:#1b3d24cc;display:grid;place-items:center;padding:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-user-select:text;user-select:text}
+.pp{background:#fffdf5;width:min(980px,100%);max-height:100%;overflow:auto;border-radius:18px;padding:22px 24px 28px;font:16px/1.5 Fredoka,system-ui,sans-serif;color:var(--ink);box-shadow:0 20px 60px #0006}
 .pp header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .pp h2{margin:0;font-size:32px;line-height:1.05}
 .pp h3{margin:22px 0 8px;font-size:20px}
@@ -165,781 +168,1624 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
 
 <script>
 (() => {
-'use strict';
-const $ = (s, r = document) => r.querySelector(s);
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const rnd = (a, b) => a + Math.random() * (b - a);
-const pick = a => a[Math.floor(Math.random() * a.length)];
-const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
-
-/* ---------------- Curriculum (Letters & Sounds order) ----------------
-   [grapheme, how the voice says the sound, keyword, picture, sound group]
-   Options in one question never share a sound group (c, k and ck all say "kuh"). */
-const CURRICULUM = [
-  ['s','sss','snake','🐍'],['a','ah','apple','🍎'],['t','tuh','tiger','🐯'],['p','puh','pig','🐷'],
-  ['i','ih','insect','🐜'],['n','nnn','nose','👃'],['m','mmm','monkey','🐒'],['d','duh','dog','🐶'],
-  ['g','guh','goat','🐐'],['o','aw','octopus','🐙'],['c','kuh','cat','🐱','k'],['k','kuh','kite','🪁','k'],
-  ['e','eh','egg','🥚'],['u','uh','umbrella','☂️'],['r','rrr','rabbit','🐰'],['h','huh','horse','🐴'],
-  ['b','buh','bear','🐻'],['f','fff','fish','🐟'],['l','lll','lion','🦁'],['j','juh','juice','🧃'],
-  ['v','vvv','van','🚐'],['w','wuh','web','🕸️'],['x','ks','fox','🦊'],['y','yuh','yo-yo','🪀'],
-  ['z','zzz','zebra','🦓'],['q','kwuh','queen','👸'],
-  ['sh','shh','sheep','🐑'],['ch','chuh','chick','🐤'],['th','thh','thumb','👍'],['ng','nng','ring','💍'],['ck','kuh','duck','🦆','k'],
-  ['ee','ee','bee','🐝'],['oo','oo','moon','🌙'],['ai','ay','rain','🌧️'],['oa','oh','boat','⛵'],['igh','eye','light','💡'],
-  ['ar','ar','car','🚗'],['or','or','fork','🍴'],['ow','ow','cow','🐮'],['oi','oy','coin','🪙'],['ur','er','turtle','🐢']
-].map(([id, say, word, pic, g]) => ({ id, say, word, pic, g: g || id, kind: id.length > 1 ? 2 : 1 }));
-const byId = Object.fromEntries(CURRICULUM.map(c => [c.id, c]));
-const CONFUSE = new Set(['b|d','d|b','p|q','q|p','b|p','p|b','d|q','q|d','m|w','w|m','n|u','u|n']);
-const ANIMALS = [['🦁','lion'],['🐘','elephant'],['🦒','giraffe'],['🐨','koala'],['🦓','zebra'],['🐼','panda'],['🦘','kangaroo'],['🐧','penguin'],['🐒','monkey'],['🦛','hippo'],['🦩','flamingo'],['🐯','tiger'],['🐊','crocodile'],['🦜','parrot'],['🐢','turtle'],['🦍','gorilla'],['🦏','rhino'],['🐫','camel'],['🦭','seal'],['🦥','sloth'],['🦦','otter'],['🐆','leopard'],['🦔','hedgehog'],['🦙','llama']];
-const PRAISE = ['Yes!','Great job!','You got it!','Well done!','Super!','Brilliant!','Hooray!'];
-const INTERVALS = [0, 5 * 60e3, 4 * 3600e3, 864e5, 3 * 864e5, 7 * 864e5];
-
-/* ---------------- Progress state ---------------- */
-const KEY = 'zooPhonics.v2';
-const DEFAULT = () => ({ v: 1, updatedAt: 0, lessons: 0, stickers: [], sounds: {}, lastGame: '', settings: { voice: 'natasha', devVoice: '', rate: 0.9, perGame: 4, games: 3 } });
-function normalize(d) {
-  const D = DEFAULT();
-  if (!d || typeof d !== 'object') return D;
-  const o = { ...D, ...d };
-  o.settings = { ...D.settings, ...(d.settings && typeof d.settings === 'object' ? d.settings : {}) };
-  o.sounds = d.sounds && typeof d.sounds === 'object' ? d.sounds : {};
-  o.stickers = Array.isArray(d.stickers) ? d.stickers.filter(n => Number.isInteger(n) && n >= 0 && n < ANIMALS.length) : [];
-  o.lessons = Number.isFinite(+d.lessons) ? +d.lessons : 0;
-  return o;
-}
-function loadLocal() { try { return normalize(JSON.parse(localStorage.getItem(KEY))); } catch { return DEFAULT(); } }
-function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} }
-let P = DEFAULT();
-const S = id => (P.sounds[id] ||= { intro: false, n: 0, ok: 0, m: 0, box: 0, due: 0, seen: 0 });
-const isKnown = s => s.m >= 0.8 && s.n >= 8 && s.box >= 2;
-const introduced = () => CURRICULUM.filter(c => S(c.id).intro).map(c => c.id);
-
-let cloudRef = null, saving = false, again = false;
-async function save() {
-  P.updatedAt = Date.now(); saveLocal();
-  if (!cloudRef) return;
-  if (saving) { again = true; return; }
-  saving = true;
-  try { await cloudRef.set(JSON.parse(JSON.stringify(P))); } catch {}
-  saving = false;
-  if (again) { again = false; save(); }
-}
-async function cloudInit() {
-  if (!window.claude?.use) return;
-  try {
-    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
-    if (!db || !user) return;
-    const uid = await user.id();
-    if (!uid) return;
-    const ref = db.doc('data/users/' + uid + '/phonics');
-    const snap = await ref.get();
-    cloudRef = ref;
-    const d = snap.exists ? snap.data() : null;
-    if (d && (d.updatedAt || 0) > (P.updatedAt || 0)) { P = normalize(JSON.parse(JSON.stringify(d))); saveLocal(); if (screenName === 'home') renderHome(); }
-    else if (P.updatedAt && (!d || P.updatedAt > (d.updatedAt || 0))) save();
-  } catch {}
-}
-
-/* ---------------- Voice ---------------- */
-/* Spoken lines carry markers: ⟦s:id⟧ a phonics sound, ⟦l:id⟧ "like <keyword>", ⟦z:animal⟧ the reward line.
-   Each line is split into clips of the built-in Natasha (en-AU) recording; anything missing falls back to a device voice. */
-const VOICE_INDEX = /*VOICE_INDEX*/{"s:s":[0.25,0.85],"s:a":[1.35,0.31],"s:t":[1.91,0.32],"s:p":[2.48,0.32],"s:i":[3.05,0.34],"s:n":[3.64,0.95],"s:m":[4.84,0.83],"s:d":[5.92,0.33],"s:g":[6.5,0.31],"s:o":[7.06,0.3],"s:c":[7.61,0.48],"s:k":[7.61,0.48],"s:ck":[7.61,0.48],"s:e":[8.34,0.34],"s:u":[8.93,0.32],"s:r":[9.5,0.64],"s:h":[10.39,0.33],"s:b":[10.97,0.42],"s:f":[11.64,0.77],"s:l":[12.66,0.67],"s:j":[13.58,0.34],"s:v":[14.17,0.82],"s:w":[15.24,0.35],"s:x":[15.84,0.46],"s:y":[16.55,0.39],"s:z":[17.19,0.84],"s:q":[18.28,0.41],"s:sh":[18.94,0.9],"s:ch":[20.09,0.34],"s:th":[20.68,0.81],"s:ng":[21.74,0.74],"s:ee":[22.73,0.71],"s:oo":[23.69,0.69],"s:ai":[24.63,0.61],"s:oa":[25.49,0.66],"s:igh":[26.4,0.64],"s:ar":[27.29,0.67],"s:or":[28.21,0.65],"s:ow":[29.11,0.64],"s:oi":[30.0,0.62],"s:ur":[30.87,0.6],"l:s":[31.72,0.92],"l:a":[32.89,0.98],"l:t":[34.12,1.03],"l:p":[35.4,0.86],"l:i":[36.51,1.08],"l:n":[37.84,1.16],"l:m":[39.25,0.99],"l:d":[40.49,0.93],"l:g":[41.67,0.91],"l:o":[42.83,1.48],"l:c":[44.56,0.87],"l:k":[45.68,0.91],"l:e":[46.84,0.84],"l:u":[47.93,1.07],"l:r":[49.25,0.93],"l:h":[50.43,1.04],"l:b":[51.72,0.97],"l:f":[52.94,0.96],"l:l":[54.15,1.11],"l:j":[55.51,1.02],"l:v":[56.78,1.01],"l:w":[58.04,0.89],"l:x":[59.18,1.03],"l:y":[60.46,1.0],"l:z":[61.71,0.95],"l:q":[62.91,1.26],"l:sh":[64.42,0.96],"l:ch":[65.63,0.95],"l:th":[66.83,0.97],"l:ng":[68.05,1.02],"l:ck":[69.32,0.89],"l:ee":[70.46,0.89],"l:oo":[71.6,0.97],"l:ai":[72.82,0.97],"l:oa":[74.04,0.89],"l:igh":[75.18,0.89],"l:ar":[76.32,0.99],"l:or":[77.56,1.0],"l:ow":[78.81,0.98],"l:oi":[80.04,1.05],"l:ur":[81.34,1.04],"Let's play!":[82.63,0.91],"Tap Play to start!":[83.79,1.21],"Tap Play for your next lesson!":[85.25,1.68],"Yes!":[87.18,0.63],"Great job!":[88.06,0.81],"You got it!":[89.12,0.65],"Well done!":[90.02,0.83],"Super!":[91.1,0.66],"Brilliant!":[92.01,0.89],"Hooray!":[93.15,0.86],"You did it!":[94.26,0.65],"That one says":[95.16,1.09],"Find":[96.5,0.67],"Find the":[97.42,0.84],"New sound!":[98.51,0.91],"This letter says":[99.67,1.2],"Tap the letter and say":[101.12,1.42],"Help Froggy hop across the pond!":[102.79,1.87],"Hop to":[104.91,0.76],"Froggy made it across the pond!":[105.92,1.9],"Help Zoe take each penguin to the pool with the same letter!":[108.07,2.97],"Tap a penguin.":[111.29,1.05],"Tap a penguin!":[112.59,0.97],"Tap a penguin first!":[113.81,1.37],"Tap another penguin!":[115.43,1.19],"This penguin says":[116.87,1.28],"Which pool?":[118.4,0.85],"Splash!":[119.5,0.9],"Oops!":[120.65,0.61],"pool!":[121.51,0.61],"All the penguins are swimming!":[122.37,1.49],"Momo the monkey wants the bananas!":[124.11,2.19],"Let's build a tower.":[126.55,1.24],"and stack it!":[128.04,1.01],"Momo got the bananas!":[129.3,2.13],"Yum!":[131.68,0.69],"Hugo the hippo is very hungry!":[132.62,1.83],"Feed Hugo the":[134.7,1.13],"apple!":[136.08,0.64],"Yum yum!":[136.97,0.85],"Hugo is full!":[138.07,1.05],"Mama turtle needs help finding her eggs!":[139.37,2.47],"Find all the eggs that say":[142.09,1.57],"One!":[143.91,0.69],"Two!":[144.85,0.6],"Three!":[145.7,0.63],"You found them all!":[146.58,1.13],"That egg says":[147.96,1.07],"The eggs hatched!":[149.28,1.16],"Off to the sea, baby turtles!":[150.69,1.83],"zoo:lion":[152.77,1.94],"zoo:elephant":[154.96,1.93],"zoo:giraffe":[157.14,1.91],"zoo:koala":[159.3,1.92],"zoo:zebra":[161.47,1.73],"zoo:panda":[163.45,1.93],"zoo:kangaroo":[165.63,2.06],"zoo:penguin":[167.94,1.99],"zoo:monkey":[170.18,1.77],"zoo:hippo":[172.2,1.72],"zoo:flamingo":[174.17,1.92],"zoo:tiger":[176.34,1.87],"zoo:crocodile":[178.46,2.08],"zoo:parrot":[180.79,2.07],"zoo:turtle":[183.11,1.81],"zoo:gorilla":[185.17,1.99],"zoo:rhino":[187.41,1.83],"zoo:camel":[189.49,1.79],"zoo:seal":[191.53,1.91],"zoo:sloth":[193.69,1.77],"zoo:otter":[195.71,1.85],"zoo:leopard":[197.81,1.87],"zoo:hedgehog":[199.93,1.95],"zoo:llama":[202.13,1.97]};
-const snd = T => '⟦s:' + T.id + '⟧';
-const like = T => '⟦l:' + T.id + '⟧';
-const MARK = /⟦([slz]):([a-z-]+)⟧/;
-const normKey = k => k.toLowerCase().replace(/^[\s,.;]+|[\s,.!?;]+$/g, '');
-const CLIPS = Object.fromEntries(Object.entries(VOICE_INDEX).map(([k, v]) => [k.includes(':') ? k : normKey(k), v]));
-function captionOf(text) {
-  return text.replace(new RegExp(MARK.source, 'g'), (_, t, id) =>
-    t === 's' ? byId[id].say : t === 'l' ? 'like ' + byId[id].word : `${/^[aeiou]/.test(id) ? 'An' : 'A'} ${id} came to live at your zoo!`);
-}
-function clipParts(text) {
-  const out = [];
-  text.split(new RegExp('(' + MARK.source.replace('([slz]):([a-z-]+)', '[slz]:[a-z-]+') + ')')).forEach(seg => {
-    const m = seg.match(MARK);
-    if (m) { out.push(m[1] === 'z' ? 'zoo:' + m[2] : m[1] + ':' + m[2]); return; }
-    seg.replace(/([.!?])\s+/g, '$1\n').split('\n').map(normKey).filter(x => /[a-z]/.test(x)).forEach(x => out.push(x));
-  });
-  return out;
-}
-const Voice = {
-  tts: null, ttsOff: false, muted: false, dev: null, cur: 0, buf: null, srcs: [], endT: 0, done: null, missing: new Set(),
-  async loadClips() {
-    try {
-      let bytes = null;
-      try { const r = await fetch('voice.mp3'); if (r.ok) bytes = await r.arrayBuffer(); } catch {}
-      if (!bytes && window.VOICE_B64) { const b = atob(window.VOICE_B64), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); bytes = u.buffer; }
-      if (!bytes) return;
-      const a = ac(false);
-      this.buf = await new Promise((res, rej) => { const p = a.decodeAudioData(bytes, res, rej); if (p?.then) p.then(res, rej); });
-    } catch (e) { console.warn('voice clips unavailable', e); }
-  },
-  builtIn() { return P.settings.voice === 'natasha'; },
-  playClips(parts, id) {
-    const a = ac(); this.halt();
-    $('#sayBtn').classList.add('stop');
-    return new Promise(res => {
-      this.done = res;
-      // Schedule only once audio is running. A line that waited for the iPad to unlock sound is dropped
-      // if a newer line replaced it, so lines never pile up and play on top of each other.
-      const go = () => {
-        if (id !== this.cur || this.done !== res) return;
-        let t = a.currentTime + .04;
-        parts.forEach((p, i) => {
-          const [off, dur] = CLIPS[p], isSnd = p.startsWith('s:');
-          if (isSnd && i > 0) t += .1;
-          const s = a.createBufferSource(); s.buffer = this.buf; s.connect(a.destination); s.start(t, off, dur); this.srcs.push(s);
-          t += dur + (isSnd ? .16 : .07);
-        });
-        this.endT = setTimeout(() => { if (id === this.cur) $('#sayBtn').classList.remove('stop'); this.srcs = []; this.done = null; res(); }, (t - a.currentTime) * 1000);
-      };
-      if (a.state === 'running') go(); else a.resume().then(go, () => {});
-    });
-  },
-  halt() { this.srcs.forEach(s => { try { s.stop(); } catch {} }); this.srcs = []; clearTimeout(this.endT); const d = this.done; this.done = null; d?.(); },
-  init() {
-    this.loadClips();
-    if ('speechSynthesis' in window) {
-      const choose = () => { this.pickDevice(); };
-      choose(); speechSynthesis.onvoiceschanged = choose;
+  "use strict";
+  var _a, _b, _c, _d, _e;
+  const $ = (s, r = document) => r.querySelector(s);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const shuffle = (a) => {
+    a = [...a];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
     }
-    if (window.claude?.use) window.claude.use('tts').then(t => {
-      this.tts = t || null;
-      t?.onState?.(({ state }) => $('#sayBtn').classList.toggle('stop', state !== 'idle'));
-    }).catch(() => {});
-  },
-  englishVoices() { try { return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); } catch { return []; } },
-  pickDevice() { const vs = this.englishVoices(); this.dev = vs.find(v => v.name === P.settings.devVoice) || bestVoice(vs); },
-  claudeOn() { return this.tts && !this.ttsOff && !['device', 'natasha'].includes(P.settings.voice); },
-  say(raw) {
-    const id = ++this.cur, text = captionOf(raw);
-    showCap(text);
-    if (this.muted) return sleep(600 + text.length * 50);
-    if (this.builtIn()) {
-      const parts = clipParts(raw), miss = parts.filter(p => !CLIPS[p]);
-      miss.forEach(m => { if (!this.missing.has(m)) { this.missing.add(m); console.warn('no voice clip for', JSON.stringify(m)); } });
-      if (this.buf && !miss.length) { try { speechSynthesis.cancel(); } catch {} return this.playClips(parts, id); }
-    }
-    this.halt();
-    if (this.claudeOn()) {
-      return this.tts.speak(text, { voice: P.settings.voice, rate: P.settings.rate, language: 'en-AU' }).then(() => {}, e => {
-        if (e?.code === 'stopped') return;
-        if (e?.code === 'not_granted') { this.ttsOff = true; this.muted = true; return; }
-        if (id === this.cur) return this.device(text);
-      });
-    }
-    return this.device(text);
-  },
-  device(text) {
-    return new Promise(res => {
-      if (!('speechSynthesis' in window)) return setTimeout(res, 600 + text.length * 50);
-      let done = false; const fin = () => { if (!done) { done = true; res(); } };
-      try {
-        speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        if (this.dev) { u.voice = this.dev; u.lang = this.dev.lang; } else u.lang = 'en-AU';
-        u.rate = P.settings.rate; u.pitch = 1.15;
-        u.onend = fin; u.onerror = fin;
-        speechSynthesis.speak(u);
-      } catch { fin(); }
-      setTimeout(fin, 1800 + text.length * 95);
-    });
-  },
-  speaking() { return this.srcs.length > 0 || (this.tts?.active?.() && this.claudeOn()) || ('speechSynthesis' in window && speechSynthesis.speaking); },
-  stop() { this.cur++; this.halt(); try { speechSynthesis.cancel(); } catch {} try { this.tts?.stop?.().catch(() => {}); } catch {} $('#sayBtn').classList.remove('stop'); }
-};
-function bestVoice(vs) {
-  // Australian female first (Edge: Natasha, iPad/Mac: Karen, Windows: Catherine), then NZ/UK female.
-  const score = v => {
-    let s = 0;
-    if (/en[-_]AU/i.test(v.lang)) s += 10; else if (/en[-_](NZ|GB|IE)/i.test(v.lang)) s += 3;
-    if (/natasha|karen|catherine|freya|elsa|female|libby|sonia|serena|kate|hazel|aria|jenny|google uk english female/i.test(v.name)) s += 4;
-    if (/\b(james|william|daniel|david|mark|ryan|thomas|guy|lee|gordon)\b|\bmale\b/i.test(v.name)) s -= 4;
-    if (/natural|neural|premium|enhanced/i.test(v.name)) s += 3;
-    return s;
+    return a;
   };
-  return [...vs].sort((a, b) => score(b) - score(a))[0] || null;
-}
-function showCap(text) { const c = $('#cap'); c.textContent = text; c.hidden = screenName !== 'game'; }
-
-/* ---------------- Sound effects (no music) ---------------- */
-let actx = null;
-const ac = () => { actx ||= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== 'running') actx.resume().catch(() => {}); return actx; };
-// iPad Safari only lets sound start when a finger lifts (touchend/click), not on touch-down, so unlock there too.
-const unlockAudio = () => { const a = ac(); try { const s = a.createBufferSource(); s.buffer = a.createBuffer(1, 1, 22050); s.connect(a.destination); s.start(0); } catch {} };
-['pointerup', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, { capture: true, passive: true }));
-function tone(freqs, dur = .1, type = 'triangle', vol = .12) {
-  try { const a = ac(), t0 = a.currentTime; if (a.state !== 'running') return;
-    freqs.forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f;
-      g.gain.setValueAtTime(.0001, t0 + i * dur); g.gain.exponentialRampToValueAtTime(vol, t0 + i * dur + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + (i + 1) * dur + .06);
-      o.connect(g).connect(a.destination); o.start(t0 + i * dur); o.stop(t0 + (i + 1) * dur + .1); });
-  } catch {}
-}
-function noise(dur = .3, vol = .25, freq = 900) {
-  try { const a = ac(); if (a.state !== 'running') return; const b = a.createBuffer(1, Math.floor(a.sampleRate * dur), a.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2;
-    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; g.gain.value = vol;
-    s.connect(f).connect(g).connect(a.destination); s.start(); } catch {}
-}
-const sfx = { good: () => tone([660, 880, 1320], .08), bad: () => tone([320, 240], .12, 'sine', .08), pop: () => tone([880], .06, 'square', .04),
-  win: () => tone([523, 659, 784, 1047, 1319], .09), splash: () => noise(.45, .3, 700), crunch: () => { noise(.12, .3, 2200); setTimeout(() => noise(.12, .3, 1800), 260); } };
-
-/* ---------------- Spaced repetition engine ---------------- */
-let L = null, RUN = 0;
-const ABORT = { abort: true };
-const live = () => !!L && L.run === RUN;
-const chk = () => { if (!live()) throw ABORT; };
-const wait = async ms => { await sleep(ms); chk(); };
-const anim = async a => { try { await a.finished; } catch {} chk(); };
-async function talk(text, max = 4500) { await Promise.race([Voice.say(text), sleep(max)]); chk(); }
-let lastPrompt = 'Tap Play to start!';
-// Re-prompt a waiting child at most 3 times, then stay quiet until the next tap; never talk while the page is hidden.
-let idleCount = 0;
-const idleOK = () => !document.hidden && ++idleCount <= 3;
-document.addEventListener('pointerdown', () => { idleCount = 0; }, true);
-document.addEventListener('visibilitychange', () => { if (document.hidden) Voice.stop(); });
-function ask(text, repeatText) { lastPrompt = repeatText || text; return Voice.say(text); }
-
-function record(id, ok, w = 1) {
-  const s = S(id); s.n += 1; if (ok) s.ok += 1;
-  s.m += 0.25 * w * ((ok ? 1 : 0) - s.m); s.seen = Date.now();
-  const t = (L.tally[id] ||= { n: 0, ok: 0 }); t.n += w; if (ok) t.ok += w;
-}
-function canIntroduce() {
-  const ids = introduced();
-  return ids.filter(id => S(id).m < 0.6).length <= 1 && ids.every(id => S(id).n >= 6);
-}
-function nextLocked() {
-  const singlesDone = CURRICULUM.filter(c => c.kind === 1).every(c => isKnown(S(c.id)));
-  for (const c of CURRICULUM) { if (S(c.id).intro) continue; if (c.kind === 2 && !singlesDone) return null; return c; }
-  return null;
-}
-function planLesson() {
-  const newOnes = [];
-  if (!introduced().length) newOnes.push('s', 'a');
-  else { const nx = nextLocked(); if (nx && canIntroduce()) newOnes.push(nx.id); }
-  newOnes.forEach(id => { S(id).intro = true; });
-  const pool = introduced(), now = Date.now();
-  const scored = pool.map(id => {
-    const s = S(id); let p = (1 - s.m) * 60;
-    if (newOnes.includes(id)) p += 100;
-    if (s.due <= now) p += 25 + Math.min(20, (now - s.due) / 864e5 * 5);
-    if (isKnown(s)) p -= 30;
-    return { id, p: p + Math.random() * 8 };
-  }).sort((a, b) => b.p - a.p);
-  const focus = scored.slice(0, Math.min(3, pool.length)).map(x => x.id);
-  return { newOnes, focus, review: pool.filter(id => !focus.includes(id)), pool, tally: {}, last: null };
-}
-function applyLesson() {
-  const now = Date.now();
-  for (const [id, t] of Object.entries(L.tally)) {
-    if (t.n < 1) continue;
-    const s = S(id), acc = t.ok / t.n;
-    if (acc >= 0.75) s.box = Math.min(5, s.box + 1); else if (acc < 0.5) s.box = Math.max(0, s.box - 1);
-    s.due = now + INTERVALS[s.box];
+  const el = (tag, cls, html) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  };
+  const LEGACY = /[?&]legacy\b/.test(location.search);
+  if (!window.PointerEvent || LEGACY) {
+    const fire = (type, ev) => {
+      const pt = ev.changedTouches && ev.changedTouches[0] || ev;
+      let stopped = false;
+      const fake = {
+        type,
+        target: ev.target,
+        clientX: pt.clientX,
+        clientY: pt.clientY,
+        pointerType: "touch",
+        preventDefault() {
+          if (ev.cancelable) ev.preventDefault();
+        },
+        stopPropagation() {
+          stopped = true;
+        }
+      };
+      for (let n = ev.target; n && !stopped; n = n.parentNode) {
+        const h = n["on" + type];
+        if (typeof h === "function") h.call(n, fake);
+      }
+      if (!stopped) document.dispatchEvent(new CustomEvent(type));
+    };
+    document.addEventListener("touchstart", (e) => fire("pointerdown", e), { capture: true, passive: false });
+    document.addEventListener("touchend", (e) => fire("pointerup", e), { capture: true, passive: false });
+    document.addEventListener("touchcancel", (e) => fire("pointercancel", e), { capture: true });
   }
-}
-function weightedPick(ids, wf) { const ws = ids.map(wf), tot = ws.reduce((a, b) => a + b, 0); let r = Math.random() * tot; for (let i = 0; i < ids.length; i++) { r -= ws[i]; if (r <= 0) return ids[i]; } return ids[ids.length - 1]; }
-function pickTarget() {
-  const c = L.review.length && Math.random() < 0.25 ? L.review : L.focus;
-  const id = weightedPick(c, x => (1.25 - S(x).m) * (x === L.last ? .15 : 1) * (L.newOnes.includes(x) ? 1.6 : 1));
-  L.last = id; return id;
-}
-function distractors(target, k) {
-  const T = byId[target], res = [];
-  const ok = id => id !== target && byId[id].g !== T.g && !res.some(r => byId[r].g === byId[id].g) && !(CONFUSE.has(target + '|' + id) && !(isKnown(S(target)) && isKnown(S(id))));
-  const cands = L.pool.map(id => ({ id, s: Math.random() + (isKnown(S(id)) ? .5 : 0) + (L.focus.includes(id) ? .3 : 0) })).sort((a, b) => b.s - a.s).map(x => x.id);
-  for (const id of cands) { if (res.length >= k) break; if (ok(id)) res.push(id); }
-  for (const c of CURRICULUM) { if (res.length >= k) break; if (c.kind === 1 && !L.pool.includes(c.id) && ok(c.id)) res.push(c.id); }
-  return res;
-}
-function nOpts(target) { const s = S(target); if (s.n < 4 || L.pool.length < 3) return 2; if (s.m > .8 && L.pool.length >= 5) return 4; return 3; }
-const optionsFor = target => shuffle([target, ...distractors(target, nOpts(target) - 1)]);
-const spread = (n, a, b) => n === 1 ? [(a + b) / 2] : Array.from({ length: n }, (_, i) => a + i * (b - a) / (n - 1));
-
-/* ---------------- Art ---------------- */
-const SVG = {
-  keeper: `<svg viewBox="0 0 100 160"><ellipse cx="50" cy="154" rx="30" ry="5" fill="#000" opacity=".15"/><rect x="34" y="104" width="13" height="42" rx="5" fill="#b08a4f"/><rect x="53" y="104" width="13" height="42" rx="5" fill="#b08a4f"/><rect x="29" y="140" width="20" height="12" rx="5" fill="#5a3b22"/><rect x="51" y="140" width="22" height="12" rx="5" fill="#5a3b22"/><path d="M22 76q-8 20 0 38" stroke="#e9b48a" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M78 76q10 18 2 36" stroke="#e9b48a" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M28 64h44q8 0 10 16l2 10-12 2v20H28V92l-12-2 2-10q2-16 10-16z" fill="#3f8f5a"/><rect x="28" y="100" width="44" height="8" fill="#5a3b22"/><rect x="54" y="74" width="12" height="12" rx="3" fill="#ffd23f"/><path d="M40 64l10 11 10-11z" fill="#f6efe0"/><path d="M30 40q-8 24 8 34q-4-16 0-28z" fill="#6b3e1f"/><circle cx="50" cy="42" r="21" fill="#f0c19a"/><circle cx="43" cy="43" r="3" fill="#2b2340"/><circle cx="58" cy="43" r="3" fill="#2b2340"/><path d="M44 52q6 5 12 0" stroke="#2b2340" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="38" cy="50" r="4" fill="#ff9e7a" opacity=".55"/><circle cx="63" cy="50" r="4" fill="#ff9e7a" opacity=".55"/><ellipse cx="50" cy="28" rx="34" ry="7" fill="#d9b26a"/><path d="M32 28q2-22 18-22t18 22z" fill="#e8c77f"/><rect x="32" y="21" width="36" height="5" fill="#7a5a2a"/></svg>`,
-  peng: `<svg viewBox="0 0 100 120"><ellipse cx="50" cy="116" rx="28" ry="4" fill="#000" opacity=".15"/><path d="M38 106l-12 8h18zM62 106l12 8H56z" fill="#ff9f1c"/><path d="M20 58q-16 22-6 42q10-12 10-32z" fill="#26283a"/><path d="M80 58q16 22 6 42q-10-12-10-32z" fill="#26283a"/><ellipse cx="50" cy="66" rx="32" ry="46" fill="#26283a"/><ellipse cx="50" cy="76" rx="24" ry="33" fill="#fff"/><ellipse cx="50" cy="40" rx="24" ry="19" fill="#26283a"/><circle cx="41" cy="35" r="6.5" fill="#fff"/><circle cx="59" cy="35" r="6.5" fill="#fff"/><circle cx="42.5" cy="36" r="3.2" fill="#2b2340"/><circle cx="60.5" cy="36" r="3.2" fill="#2b2340"/><path d="M43 44h14l-7 8z" fill="#ff9f1c"/><circle cx="34" cy="46" r="3.5" fill="#ff8fab" opacity=".6"/><circle cx="66" cy="46" r="3.5" fill="#ff8fab" opacity=".6"/></svg>`,
-  monkey: `<svg viewBox="0 0 120 130"><ellipse cx="60" cy="126" rx="30" ry="4" fill="#000" opacity=".15"/><path d="M86 104q32 0 26-32q-4-16-16-10" stroke="#8a5a2b" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M40 112q-4 10 6 12M80 112q4 10-6 12" stroke="#8a5a2b" stroke-width="10" stroke-linecap="round" fill="none"/><ellipse cx="60" cy="94" rx="30" ry="30" fill="#9c6b3c"/><ellipse cx="60" cy="100" rx="18" ry="20" fill="#e8c49a"/><path d="M34 84q-16 14-10 30M86 84q16 14 10 30" stroke="#9c6b3c" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="30" cy="46" r="12" fill="#9c6b3c"/><circle cx="30" cy="46" r="6" fill="#e8c49a"/><circle cx="90" cy="46" r="12" fill="#9c6b3c"/><circle cx="90" cy="46" r="6" fill="#e8c49a"/><circle cx="60" cy="46" r="28" fill="#9c6b3c"/><path d="M40 50q0-18 20-12q20-6 20 12q0 22-20 22t-20-22z" fill="#e8c49a"/><circle cx="51" cy="46" r="4" fill="#2b2340"/><circle cx="69" cy="46" r="4" fill="#2b2340"/><circle cx="57" cy="56" r="1.6" fill="#6b3e1f"/><circle cx="63" cy="56" r="1.6" fill="#6b3e1f"/><path d="M52 62q8 6 16 0" stroke="#6b3e1f" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
-  bananas: `<svg viewBox="0 0 100 80"><path d="M50 4v14" stroke="#6b4a1f" stroke-width="8" stroke-linecap="round"/><path d="M48 16C20 20 10 46 18 70C26 52 36 36 52 30Z" fill="#ffd23f" stroke="#c99a00" stroke-width="3"/><path d="M52 16C80 20 90 46 82 70C74 52 64 36 48 30Z" fill="#ffd23f" stroke="#c99a00" stroke-width="3"/><path d="M50 18C38 34 40 56 50 76C60 56 62 34 50 18Z" fill="#ffe066" stroke="#c99a00" stroke-width="3"/></svg>`,
-  baby: `<svg viewBox="0 0 100 60"><ellipse cx="50" cy="56" rx="34" ry="4" fill="#000" opacity=".15"/><ellipse cx="22" cy="48" rx="12" ry="6" fill="#6cc06f"/><ellipse cx="70" cy="48" rx="12" ry="6" fill="#6cc06f"/><ellipse cx="84" cy="36" rx="13" ry="11" fill="#7cc67f"/><circle cx="88" cy="33" r="2.6" fill="#2b2340"/><path d="M16 46C16 12 72 12 72 46Z" fill="#3f8f5a"/><path d="M30 36l14-10 14 10-14 8z" fill="#5fae6a"/></svg>`,
-  frog: `<svg viewBox="0 0 140 120"><ellipse cx="70" cy="112" rx="46" ry="6" fill="#000" opacity=".15"/><ellipse cx="30" cy="100" rx="22" ry="10" fill="#3f9e3c"/><ellipse cx="110" cy="100" rx="22" ry="10" fill="#3f9e3c"/><ellipse cx="70" cy="78" rx="50" ry="34" fill="#5cc35a"/><ellipse cx="70" cy="90" rx="30" ry="17" fill="#c8f0a0"/><circle cx="44" cy="40" r="20" fill="#5cc35a"/><circle cx="96" cy="40" r="20" fill="#5cc35a"/><circle cx="44" cy="40" r="12" fill="#fff"/><circle cx="96" cy="40" r="12" fill="#fff"/><circle cx="47" cy="42" r="6" fill="#2b2340"/><circle cx="99" cy="42" r="6" fill="#2b2340"/><path d="M46 64q24 18 48 0" fill="none" stroke="#2b6b2b" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="68" r="6" fill="#ff9e7a" opacity=".5"/><circle cx="106" cy="68" r="6" fill="#ff9e7a" opacity=".5"/></svg>`,
-  pad: `<svg viewBox="0 0 200 110"><ellipse cx="100" cy="60" rx="92" ry="40" fill="#1f6f3a" opacity=".45"/><path d="M100 52L190.6 45.1A92 40 0 1 1 170.5 26.3Z" fill="#6cc551"/><path d="M100 52L28 40M100 52L60 86M100 52L150 87M100 52L36 68M100 52L118 13" stroke="#8edc6e" stroke-width="4" stroke-linecap="round"/></svg>`,
-  goalPad: `<svg viewBox="0 0 200 130"><ellipse cx="100" cy="80" rx="92" ry="40" fill="#1f6f3a" opacity=".45"/><path d="M100 72L190.6 65.1A92 40 0 1 1 170.5 46.3Z" fill="#6cc551"/><g transform="translate(70 52)"><ellipse rx="12" ry="26" fill="#ff8fab" transform="rotate(-45)"/><ellipse rx="12" ry="26" fill="#ff8fab" transform="rotate(45)"/><ellipse rx="12" ry="28" fill="#ffb3c6"/><circle r="9" fill="#ffd23f"/></g></svg>`,
-  log: `<svg viewBox="0 0 240 70"><rect x="10" y="12" width="220" height="46" rx="23" fill="#9c6b3c"/><ellipse cx="220" cy="35" rx="14" ry="23" fill="#d9a066"/><ellipse cx="220" cy="35" rx="7" ry="12" fill="none" stroke="#9c6b3c" stroke-width="3"/><path d="M40 26h80M70 44h90" stroke="#7a5230" stroke-width="4" stroke-linecap="round"/></svg>`,
-  pool: `<svg viewBox="0 0 300 160"><defs><linearGradient id="gPool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fd0f5"/><stop offset="1" stop-color="#2b8fd6"/></linearGradient></defs><ellipse cx="150" cy="88" rx="148" ry="68" fill="#cfe6f5"/><ellipse cx="150" cy="82" rx="146" ry="64" fill="#fff"/><ellipse cx="150" cy="84" rx="128" ry="52" fill="url(#gPool)"/><ellipse cx="110" cy="72" rx="40" ry="8" fill="none" stroke="#fff" stroke-width="4" opacity=".5"/><ellipse cx="190" cy="100" rx="30" ry="6" fill="none" stroke="#fff" stroke-width="4" opacity=".4"/><path d="M226 66l22 4 4 14-30 2z" fill="#fff"/><path d="M226 66l22 4-8 6z" fill="#dff1fb"/></svg>`,
-  sign: `<svg viewBox="0 0 120 130"><rect x="53" y="60" width="14" height="70" rx="4" fill="#8a5a2b"/><rect x="6" y="6" width="108" height="72" rx="14" fill="#f6d38f" stroke="#8a5a2b" stroke-width="6"/></svg>`,
-  hippo: `<svg viewBox="0 0 240 200"><ellipse cx="62" cy="28" rx="15" ry="13" fill="#8e7fa8"/><ellipse cx="62" cy="30" rx="7" ry="6" fill="#ff9fb0"/><ellipse cx="178" cy="28" rx="15" ry="13" fill="#8e7fa8"/><ellipse cx="178" cy="30" rx="7" ry="6" fill="#ff9fb0"/><ellipse cx="120" cy="72" rx="82" ry="56" fill="#a596c0"/><circle cx="84" cy="54" r="11" fill="#fff"/><circle cx="156" cy="54" r="11" fill="#fff"/><circle cx="86" cy="56" r="5.5" fill="#2b2340"/><circle cx="154" cy="56" r="5.5" fill="#2b2340"/><ellipse cx="120" cy="130" rx="104" ry="56" fill="#b5a7cf"/><ellipse cx="94" cy="100" rx="8" ry="5" fill="#6d5f87"/><ellipse cx="146" cy="100" rx="8" ry="5" fill="#6d5f87"/><circle cx="44" cy="132" r="10" fill="#ff9fb0" opacity=".5"/><circle cx="196" cy="132" r="10" fill="#ff9fb0" opacity=".5"/><g class="mouth"><path d="M66 148q54 14 108 0q-10 16-54 16t-54-16z" fill="#c2456a"/><rect x="84" y="148" width="10" height="10" rx="3" fill="#fff"/><rect x="146" y="148" width="10" height="10" rx="3" fill="#fff"/></g></svg>`,
-  water: `<svg viewBox="0 0 400 80"><path d="M6 24q47-14 97 0t97 0 97 0 97 0Q394 80 200 80T6 24z" fill="#3f9fdc" opacity=".92"/><path d="M30 34q30-8 60 0M180 40q30-8 60 0M300 32q30-8 60 0" stroke="#fff" stroke-width="5" fill="none" opacity=".5" stroke-linecap="round"/></svg>`,
-  fence: `<svg viewBox="0 0 400 120"><rect x="0" y="30" width="400" height="18" rx="6" fill="#c98b4a"/><rect x="0" y="74" width="400" height="18" rx="6" fill="#c98b4a"/><rect x="8" y="8" width="26" height="112" rx="6" fill="#a86d34"/><rect x="138" y="8" width="26" height="112" rx="6" fill="#a86d34"/><rect x="236" y="8" width="26" height="112" rx="6" fill="#a86d34"/><rect x="366" y="8" width="26" height="112" rx="6" fill="#a86d34"/></svg>`,
-  apple: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="96" rx="30" ry="4" fill="#000" opacity=".15"/><path d="M50 30C20 10 4 40 12 66C20 92 40 96 50 88C60 96 80 92 88 66C96 40 80 10 50 30Z" fill="#e63946"/><path d="M50 30q2-14 10-20" stroke="#6b3e1f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M56 22q14-14 26-6q-12 10-26 6z" fill="#5fbf4a"/><ellipse cx="28" cy="46" rx="6" ry="11" fill="#fff" opacity=".35"/></svg>`,
-  turtle: `<svg viewBox="0 0 200 130"><ellipse cx="100" cy="122" rx="86" ry="7" fill="#000" opacity=".15"/><ellipse cx="44" cy="108" rx="26" ry="11" fill="#5fae6a" transform="rotate(-12 44 108)"/><ellipse cx="146" cy="110" rx="24" ry="10" fill="#5fae6a" transform="rotate(14 146 110)"/><ellipse cx="172" cy="74" rx="24" ry="19" fill="#7cc67f"/><circle cx="180" cy="68" r="5" fill="#2b2340"/><circle cx="181.5" cy="66.5" r="1.6" fill="#fff"/><path d="M174 84q8 5 16 0" stroke="#2f6e44" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M28 96C28 26 152 26 152 96Z" fill="#3f8f5a"/><path d="M60 80l30-20 30 20-30 16zM40 90l20-10M140 90l-20-10M90 60V40" stroke="#7cc67f" stroke-width="5" fill="#4fa06a" stroke-linejoin="round"/><rect x="20" y="90" width="140" height="13" rx="6.5" fill="#2f6e44"/></svg>`,
-  egg: `<svg viewBox="0 0 80 80"><ellipse cx="40" cy="77" rx="26" ry="4" fill="#000" opacity=".15"/><circle cx="40" cy="40" r="36" fill="#fffaf0"/><circle cx="40" cy="40" r="36" fill="none" stroke="#eadfca" stroke-width="3"/><ellipse cx="26" cy="24" rx="7" ry="11" fill="#fff" transform="rotate(30 26 24)"/></svg>`,
-  basket: `<svg viewBox="0 0 220 90"><ellipse cx="110" cy="50" rx="106" ry="38" fill="#e0bd7c"/><ellipse cx="110" cy="46" rx="88" ry="28" fill="#b98d4a"/><ellipse cx="110" cy="52" rx="70" ry="18" fill="#9c7438"/></svg>`,
-  plank: `<svg viewBox="0 0 400 40"><rect x="0" y="4" width="400" height="30" rx="10" fill="#b97f36"/><rect x="0" y="4" width="400" height="10" rx="5" fill="#d39a4a"/></svg>`,
-  arrow: `<svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="44" fill="#2f9e44"/><circle cx="50" cy="49" r="44" fill="#51cf66"/><path d="M30 49H66M52 34l15 15-15 15" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
-  star: `<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8z" fill="#fff" stroke="#e8a400" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
-  play: `<svg viewBox="0 0 24 24"><path d="M6 3.5v17l14-8.5z" fill="#fff"/></svg>`
-};
-function cloud(x, y, s) { return `<g transform="translate(${x} ${y}) scale(${s})" fill="#fff"><circle cx="0" cy="20" r="34"/><circle cx="40" cy="0" r="44"/><circle cx="86" cy="18" r="34"/><rect x="0" y="18" width="86" height="36" rx="18"/></g>`; }
-function tufts(seed, y0, y1, n, col) { let s = seed, out = ''; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
-  for (let i = 0; i < n; i++) { const x = r() * 1600, y = y0 + r() * (y1 - y0), k = .6 + r() * .9; out += `<path d="M${x} ${y}q${4 * k} ${-18 * k} ${8 * k} 0q${4 * k} ${-24 * k} ${10 * k} 0q${5 * k} ${-16 * k} ${9 * k} 0z" fill="${col}"/>`; }
-  return out; }
-function flowers(seed, y0, y1, n) { let s = seed, out = ''; const r = () => (s = s * 16807 % 2147483647) / 2147483647; const cs = ['#fff', '#ffd23f', '#ff8fab', '#b197fc'];
-  for (let i = 0; i < n; i++) { const x = r() * 1600, y = y0 + r() * (y1 - y0), c = cs[Math.floor(r() * 4)]; out += `<g transform="translate(${x} ${y})"><circle r="6" cx="-6" fill="${c}"/><circle r="6" cx="6" fill="${c}"/><circle r="6" cy="-6" fill="${c}"/><circle r="6" cy="6" fill="${c}"/><circle r="4" fill="#ffb703"/></g>`; }
-  return out; }
-function gate(x, y, s) { let bars = ''; for (let bx = 62; bx < 220; bx += 26) bars += `<rect x="${bx}" y="150" width="9" height="140" rx="4" fill="#2f6e44"/>`;
-  return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6 120Q140 30 286 120" stroke="#6b3e1f" stroke-width="20" fill="none"/>${bars}<rect x="40" y="200" width="200" height="10" fill="#2f6e44"/><rect x="0" y="80" width="44" height="210" rx="6" fill="#a86d34"/><rect x="236" y="80" width="44" height="210" rx="6" fill="#a86d34"/><rect x="-8" y="70" width="60" height="22" rx="6" fill="#8a5a2b"/><rect x="228" y="70" width="60" height="22" rx="6" fill="#8a5a2b"/><rect x="48" y="0" width="184" height="78" rx="18" fill="#ffd23f" stroke="#6b3e1f" stroke-width="8"/><text x="140" y="58" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="56" fill="#2b2340">ZOO</text></g>`; }
-function acacia(x, y, s) { return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0q-4-70 10-120M6-60q30-30 50-56M4-80q-30-20-46-40" stroke="#7a5230" stroke-width="12" fill="none" stroke-linecap="round"/><ellipse cx="6" cy="-128" rx="96" ry="26" fill="#4f9a3a"/><ellipse cx="-30" cy="-140" rx="56" ry="18" fill="#62b04a"/><ellipse cx="44" cy="-142" rx="50" ry="16" fill="#62b04a"/></g>`; }
-function palm(x) { let leaves = ''; [[-150, -40], [-90, -90], [0, -110], [90, -90], [150, -30], [-60, 40], [70, 40]].forEach(([dx, dy]) => { leaves += `<path d="M${x} 250q${dx * .5} ${dy - 40} ${dx} ${dy}q${-dx * .4} ${-dy * .1 + 30} ${-dx} ${-dy}z" fill="#3f9e3c"/>`; });
-  return `<path d="M${x + 20} 900C${x} 700 ${x + 40} 450 ${x} 250" stroke="#8a5a2b" stroke-width="40" fill="none"/><path d="M${x + 4} 330h36M${x + 10} 430h36M${x + 18} 530h36M${x + 22} 640h36M${x + 22} 760h36" stroke="#6b4320" stroke-width="6"/>${leaves}`; }
-function bgFence(y) { let o = `<rect x="0" y="${y + 18}" width="1600" height="14" fill="#e8c48f"/><rect x="0" y="${y + 52}" width="1600" height="14" fill="#e8c48f"/>`; for (let x = 20; x < 1600; x += 120) o += `<rect x="${x}" y="${y}" width="18" height="86" rx="5" fill="#c9965c"/>`; return o; }
-function scene(kind) {
-  let s = `<svg class="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0ff"/><stop offset="1" stop-color="#dcf4ff"/></linearGradient><linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fd0f5"/><stop offset="1" stop-color="#2b8fd6"/></linearGradient><linearGradient id="gGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93da66"/><stop offset="1" stop-color="#5db546"/></linearGradient></defs><rect width="1600" height="900" fill="url(#gSky)"/><circle cx="1460" cy="110" r="120" fill="#fff6c2" opacity=".55"/><circle cx="1460" cy="110" r="70" fill="#ffd23f"/>${cloud(170, 90, 1)}${cloud(700, 60, .75)}${cloud(1080, 150, .55)}`;
-  if (kind === 'pond') {
-    s += `<path d="M0 250C300 190 600 230 900 220S1400 190 1600 230V900H0Z" fill="#b9e68f"/><path d="M0 290C400 260 1200 260 1600 290V900H0Z" fill="#7cc95a"/><path d="M-40 320C400 290 1200 290 1640 320V940H-40Z" fill="url(#gWater)"/>`;
-    for (let i = 0; i < 9; i++) s += `<ellipse cx="${(i * 197 + 90) % 1600}" cy="${380 + (i * 131) % 460}" rx="${50 + (i % 3) * 20}" ry="7" fill="none" stroke="#fff" stroke-width="4" opacity=".35"/>`;
-    s += `<path d="M40 900q-10-120 10-220M70 900q10-100 40-190M1540 900q-14-110 6-210M1570 900q10-90 26-170" stroke="#3f7d2c" stroke-width="10" stroke-linecap="round" fill="none"/><ellipse cx="50" cy="680" rx="10" ry="26" fill="#8a5a2b"/><ellipse cx="1546" cy="690" rx="10" ry="26" fill="#8a5a2b"/>`;
-  } else if (kind === 'ice') {
-    s += `<path d="M0 470L170 250L300 380L430 210L620 470Z" fill="#fff"/><path d="M170 250L230 330L190 470H0Z" fill="#dcefff"/><path d="M430 210L500 300L470 470H380Z" fill="#dcefff"/><path d="M980 470L1180 230L1360 470Z" fill="#fff"/><path d="M1180 230L1240 320L1210 470H1100Z" fill="#dcefff"/><path d="M0 470C400 430 1200 430 1600 470V900H0Z" fill="#eef8ff"/>`;
-    for (let i = 0; i < 10; i++) s += `<ellipse cx="${(i * 173 + 60) % 1600}" cy="${560 + (i * 97) % 320}" rx="${70 + (i % 3) * 30}" ry="12" fill="#d5ebfa"/>`;
-  } else if (kind === 'beach') {
-    s += `<rect x="0" y="300" width="1600" height="90" fill="#4fb6e8"/><path d="M0 380q100-20 200 0t200 0 200 0 200 0 200 0 200 0 200 0 200 0V420H0Z" fill="#fff" opacity=".8"/><path d="M0 400C400 380 1200 380 1600 400V900H0Z" fill="#f3d9a4"/>`;
-    for (let i = 0; i < 26; i++) s += `<circle cx="${(i * 211 + 40) % 1600}" cy="${450 + (i * 89) % 430}" r="${3 + i % 3}" fill="#e2c084"/>`;
-    s += `<path d="M1450 860q20-30 40 0z" fill="#ff8fab"/><path d="M120 840q14-24 28 0z" fill="#ffd23f"/>`;
-  } else {
-    s += `<path d="M0 430C260 330 520 380 760 410S1240 330 1600 400V900H0Z" fill="#b9e68f"/>`;
-    if (kind === 'zoo') s += acacia(980, 470, .9) + acacia(200, 450, .7) + gate(1240, 270, .9);
-    if (kind === 'meadow' || kind === 'hippo') s += acacia(1300, 460, .8) + acacia(520, 440, .6);
-    s += `<path d="M0 520C380 450 760 520 1100 490S1450 470 1600 500V900H0Z" fill="url(#gGrass)"/>`;
-    if (kind === 'jungle') s += bgFence(470) + palm(210) + `<ellipse cx="430" cy="810" rx="340" ry="60" fill="#c9a26b" opacity=".5"/>`;
-    s += tufts(kind.length * 7 + 3, 540, 890, 46, '#4fa83a') + flowers(kind.length * 11 + 5, 560, 880, kind === 'jungle' ? 8 : 14);
-    if (kind === 'hippo') s += `<ellipse cx="360" cy="760" rx="440" ry="200" fill="#5c8f36"/><ellipse cx="360" cy="760" rx="420" ry="184" fill="url(#gWater)"/><ellipse cx="560" cy="660" rx="90" ry="10" fill="none" stroke="#fff" stroke-width="5" opacity=".4"/>`;
+  if (!Element.prototype.animate || LEGACY) {
+    const EASE = { linear: (t) => t, "ease-in": (t) => t * t, "ease-out": (t) => 1 - (1 - t) * (1 - t), "ease-in-out": (t) => t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t) };
+    const NUM = /-?\d*\.?\d+(?:e-?\d+)?/g;
+    const mix = (a, b, t) => {
+      if (a === void 0) return b;
+      if (b === void 0) return a;
+      a = String(a);
+      b = String(b);
+      const na = a.match(NUM) || [], nb = b.match(NUM) || [];
+      if (na.length !== nb.length) return t < 0.5 ? a : b;
+      let i = 0;
+      return b.replace(NUM, () => {
+        const v = +na[i] + (+nb[i] - +na[i]) * t;
+        i++;
+        return String(Math.round(v * 1e3) / 1e3);
+      });
+    };
+    Element.prototype.animate = function(frames, opts) {
+      const node = this, o = typeof opts === "number" ? { duration: opts } : opts || {};
+      const dur = o.duration || 0, delay = o.delay || 0, fill = o.fill || "none";
+      const ez = EASE[o.easing] || (/^cubic/.test(o.easing || "") ? EASE["ease-out"] : EASE.linear);
+      const n = frames.length;
+      const fs = frames.map((f, i) => Object.assign({}, f, { offset: f.offset != null ? f.offset : n === 1 ? 1 : i / (n - 1) }));
+      const props = Object.keys(Object.assign({}, ...frames)).filter((p) => p !== "offset" && p !== "easing");
+      const apply = (p) => {
+        let k = 0;
+        while (k < fs.length - 2 && p > fs[k + 1].offset) k++;
+        const a = fs[k], b = fs[Math.min(k + 1, fs.length - 1)], span = b.offset - a.offset || 1;
+        const lt = Math.max(0, Math.min(1, (p - a.offset) / span));
+        props.forEach((pr) => {
+          node.style[pr] = mix(a[pr], b[pr], lt);
+        });
+      };
+      const clear = () => props.forEach((pr) => {
+        if (pr === "transform" || pr === "opacity") node.style[pr] = "";
+      });
+      let raf = 0, done = false, resolve;
+      const anim2 = { finished: new Promise((r) => {
+        resolve = r;
+      }), cancel() {
+        if (!done) {
+          done = true;
+          cancelAnimationFrame(raf);
+          clear();
+        }
+      } };
+      const t0 = performance.now() + delay;
+      if (delay && (fill === "backwards" || fill === "both")) apply(0);
+      const tick = (now) => {
+        if (done) return;
+        const e = now - t0;
+        if (e < 0) {
+          raf = requestAnimationFrame(tick);
+          return;
+        }
+        const p = dur ? Math.min(1, e / dur) : 1;
+        apply(ez(p));
+        if (p < 1) raf = requestAnimationFrame(tick);
+        else {
+          done = true;
+          if (fill !== "forwards" && fill !== "both") clear();
+          resolve(anim2);
+        }
+      };
+      raf = requestAnimationFrame(tick);
+      return anim2;
+    };
   }
-  return s + '</svg>';
-}
-
-/* ---------------- Stage helpers ---------------- */
-function place(o, x, y) { o.style.left = x + '%'; o.style.top = y + '%'; o._x = x; o._y = y; }
-function obj(cls, svg, x, y, w) { const o = el('div', 'obj ' + cls, svg || ''); if (w) o.style.width = `calc(var(--u)*${w})`; place(o, x, y); $('#layer').append(o); return o; }
-function glyph(o, id) { const g = el('span', 'glyph'); g.textContent = id; g.style.setProperty('--k', id.length === 1 ? 1 : id.length === 2 ? .74 : .56); o.append(g); o.dataset.id = id; return g; }
-function setScene(kind) { const lay = $('#layer'); lay.onpointerdown = null; lay.innerHTML = scene(kind); return lay; }
-const popIn = (o, delay = 0) => o.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.15)', offset: .7 }, { transform: 'scale(1)' }], { duration: 420, delay, easing: 'ease-out', fill: 'backwards' });
-const wobble = o => o.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-12deg)' }, { transform: 'rotate(10deg)' }, { transform: 'rotate(-6deg)' }, { transform: 'rotate(0)' }], { duration: 500 });
-function poof(o) { o.onpointerdown = null; o.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.2)', opacity: 0 }], { duration: 350, fill: 'forwards' }); setTimeout(() => o.remove(), 380); }
-function flyTo(o, x, y, dur = 650, lift = 12) {
-  const x0 = o._x ?? x, y0 = o._y ?? y, fr = [];
-  for (let i = 0; i <= 12; i++) { const t = i / 12; fr.push({ left: (x0 + (x - x0) * t) + '%', top: (y0 + (y - y0) * t - lift * 4 * t * (1 - t)) + '%' }); }
-  const a = o.animate(fr, { duration: dur, easing: 'ease-in-out' }); place(o, x, y); return a;
-}
-function slide(o, x, y, dur = 600) { const a = o.animate([{ left: o._x + '%', top: o._y + '%' }, { left: x + '%', top: y + '%' }], { duration: dur, easing: 'ease-in-out' }); place(o, x, y); return a; }
-function confetti(n = 60) {
-  const st = $('#stage'), cols = ['#ffd23f', '#e2543a', '#4dabf7', '#69db7c', '#b197fc', '#ff8fab'];
-  for (let i = 0; i < n; i++) { const c = el('i', 'conf'); c.style.left = rnd(10, 90) + '%'; c.style.top = '-4%'; c.style.background = pick(cols); st.append(c);
-    c.animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${rnd(-15, 15)}vw,${rnd(95, 115)}vh) rotate(${rnd(-720, 720)}deg)` }], { duration: rnd(1500, 2600), delay: rnd(0, 300), easing: 'cubic-bezier(.2,.6,.4,1)' }).finished.then(() => c.remove(), () => c.remove()); }
-}
-function hearts(x, y) { for (let i = 0; i < 5; i++) { const h = el('div', 'heart', '💛'); h.style.left = (x + rnd(-6, 6)) + '%'; h.style.top = (y + rnd(-4, 4)) + '%'; h.style.animationDelay = (i * 120) + 'ms'; $('#layer').append(h); setTimeout(() => h.remove(), 2400); } }
-async function celebrate(text) {
-  sfx.win(); confetti();
-  const b = el('div', 'banner'); b.textContent = pick(['Great job!', 'Hooray!', 'You did it!', 'Amazing!']); $('#layer').append(b);
-  await talk(text, 4000); await wait(500);
-}
-const praise = T => Voice.say(`${pick(PRAISE)} ${snd(T)}!`);
-
-/* Generic "tap the right one": first tap decides the score; misses get a gentle hint. */
-function choose(items, target, askText, onWrong) {
-  const T = byId[target];
-  return new Promise(resolve => {
-    let misses = 0, idles = 0, done = false, t;
-    const hint = () => items.forEach(i => i.classList.toggle('hint', i.dataset.id === target));
-    const arm = () => { clearTimeout(t); t = setTimeout(() => { if (!live() || done) return; if (!idleOK()) return arm(); idles++; ask(askText); if (idles >= 2) hint(); arm(); }, 9000); };
-    arm();
-    items.forEach(it => { it.onpointerdown = e => {
-      e.preventDefault(); e.stopPropagation(); if (done || !live()) return; arm();
-      const id = it.dataset.id;
-      if (id === target) { done = true; clearTimeout(t); record(target, misses === 0); items.forEach(i => { i.onpointerdown = null; i.classList.remove('hint'); }); sfx.good(); resolve(it); }
-      else { misses++; sfx.bad(); wobble(it); onWrong?.(it); Voice.say(`That one says ${snd(byId[id])}. Find ${snd(T)}!`); if (misses >= 2) hint(); }
-    }; });
-  });
-}
-
-/* ---------------- Mini-games ---------------- */
-async function gameFrog() {
-  setScene('pond');
-  const n = P.settings.perGame;
-  let base = obj('log', SVG.log, 50, 90, 24);
-  const frog = obj('frog', SVG.frog, 50, 82, 12); frog.style.zIndex = 6;
-  await talk('Help Froggy hop across the pond!', 3500);
-  for (let r = 0; r < n; r++) {
-    const target = pickTarget(), T = byId[target], ids = optionsFor(target);
-    const xs = spread(ids.length, ids.length === 2 ? 30 : 16, ids.length === 2 ? 70 : 84);
-    const pads = ids.map((id, i) => { const p = obj('pad', SVG.pad, xs[i], 42, 15); glyph(p, id); popIn(p, i * 90); return p; });
-    const q = `Hop to ${snd(T)}!`;
-    ask(r === 0 ? `Hop to ${snd(T)}, ${like(T)}!` : q, q);
-    const pad = await choose(pads, target, q); chk();
-    praise(T);
-    frog.classList.add('leap');
-    await anim(flyTo(frog, pad._x, pad._y - 6, 700, 16));
-    frog.classList.remove('leap'); sfx.splash();
-    pads.filter(p => p !== pad).forEach(poof);
-    await wait(420);
-    const old = base; slide(old, old._x, old._y + 40, 700); setTimeout(() => old.remove(), 720);
-    slide(frog, 50, 82, 700);
-    await anim(slide(pad, 50, 90, 700));
-    base = pad;
+  const CURRICULUM = [
+    ["s", "sss", "snake", "🐍"],
+    ["a", "ah", "apple", "🍎"],
+    ["t", "tuh", "tiger", "🐯"],
+    ["p", "puh", "pig", "🐷"],
+    ["i", "ih", "insect", "🐜"],
+    ["n", "nnn", "nose", "👃"],
+    ["m", "mmm", "monkey", "🐒"],
+    ["d", "duh", "dog", "🐶"],
+    ["g", "guh", "goat", "🐐"],
+    ["o", "aw", "octopus", "🐙"],
+    ["c", "kuh", "cat", "🐱", "k"],
+    ["k", "kuh", "kite", "🪁", "k"],
+    ["e", "eh", "egg", "🥚"],
+    ["u", "uh", "umbrella", "☂️"],
+    ["r", "rrr", "rabbit", "🐰"],
+    ["h", "huh", "horse", "🐴"],
+    ["b", "buh", "bear", "🐻"],
+    ["f", "fff", "fish", "🐟"],
+    ["l", "lll", "lion", "🦁"],
+    ["j", "juh", "juice", "🧃"],
+    ["v", "vvv", "van", "🚐"],
+    ["w", "wuh", "web", "🕸️"],
+    ["x", "ks", "fox", "🦊"],
+    ["y", "yuh", "yo-yo", "🪀"],
+    ["z", "zzz", "zebra", "🦓"],
+    ["q", "kwuh", "queen", "👸"],
+    ["sh", "shh", "sheep", "🐑"],
+    ["ch", "chuh", "chick", "🐤"],
+    ["th", "thh", "thumb", "👍"],
+    ["ng", "nng", "ring", "💍"],
+    ["ck", "kuh", "duck", "🦆", "k"],
+    ["ee", "ee", "bee", "🐝"],
+    ["oo", "oo", "moon", "🌙"],
+    ["ai", "ay", "rain", "🌧️"],
+    ["oa", "oh", "boat", "⛵"],
+    ["igh", "eye", "light", "💡"],
+    ["ar", "ar", "car", "🚗"],
+    ["or", "or", "fork", "🍴"],
+    ["ow", "ow", "cow", "🐮"],
+    ["oi", "oy", "coin", "🪙"],
+    ["ur", "er", "turtle", "🐢"]
+  ].map(([id, say, word, pic, g]) => ({ id, say, word, pic, g: g || id, kind: id.length > 1 ? 2 : 1 }));
+  const byId = Object.fromEntries(CURRICULUM.map((c) => [c.id, c]));
+  const CONFUSE = /* @__PURE__ */ new Set(["b|d", "d|b", "p|q", "q|p", "b|p", "p|b", "d|q", "q|d", "m|w", "w|m", "n|u", "u|n"]);
+  const ANIMALS = [["🦁", "lion"], ["🐘", "elephant"], ["🦒", "giraffe"], ["🐨", "koala"], ["🦓", "zebra"], ["🐼", "panda"], ["🦘", "kangaroo"], ["🐧", "penguin"], ["🐒", "monkey"], ["🦛", "hippo"], ["🦩", "flamingo"], ["🐯", "tiger"], ["🐊", "crocodile"], ["🦜", "parrot"], ["🐢", "turtle"], ["🦍", "gorilla"], ["🦏", "rhino"], ["🐫", "camel"], ["🦭", "seal"], ["🦥", "sloth"], ["🦦", "otter"], ["🐆", "leopard"], ["🦔", "hedgehog"], ["🦙", "llama"]];
+  const PRAISE = ["Yes!", "Great job!", "You got it!", "Well done!", "Super!", "Brilliant!", "Hooray!"];
+  const INTERVALS = [0, 5 * 6e4, 4 * 36e5, 864e5, 3 * 864e5, 7 * 864e5];
+  const KEY = "zooPhonics.v2";
+  const DEFAULT = () => ({ v: 1, updatedAt: 0, lessons: 0, stickers: [], sounds: {}, lastGame: "", settings: { voice: "natasha", devVoice: "", rate: 0.9, perGame: 4, games: 3 } });
+  function normalize(d) {
+    const D = DEFAULT();
+    if (!d || typeof d !== "object") return D;
+    const o = { ...D, ...d };
+    o.settings = { ...D.settings, ...d.settings && typeof d.settings === "object" ? d.settings : {} };
+    o.sounds = d.sounds && typeof d.sounds === "object" ? d.sounds : {};
+    o.stickers = Array.isArray(d.stickers) ? d.stickers.filter((n) => Number.isInteger(n) && n >= 0 && n < ANIMALS.length) : [];
+    o.lessons = Number.isFinite(+d.lessons) ? +d.lessons : 0;
+    return o;
   }
-  const goal = obj('pad', SVG.goalPad, 50, 40, 17); popIn(goal);
-  await wait(450);
-  frog.classList.add('leap'); await anim(flyTo(frog, 50, 36, 700, 16)); frog.classList.remove('leap'); sfx.splash();
-  await celebrate('Froggy made it across the pond!');
-}
-
-async function gamePenguins() {
-  const lay = setScene('ice');
-  const a = pickTarget(), b = distractors(a, 1)[0] || 't';
-  const leftA = Math.random() < .5;
-  const pools = [[a, leftA ? 16 : 84], [b, leftA ? 84 : 16]].map(([id, x]) => {
-    const p = obj('pool', SVG.pool, x, 72, 28); p.dataset.id = id;
-    const s = obj('sign', SVG.sign, x, 44, 10); glyph(s, id); p._sign = s; s._pool = p; return p;
-  });
-  const n = P.settings.perGame, na = Math.max(1, Math.ceil(n * .6));
-  const ids = shuffle([...Array(na).fill(a), ...Array(Math.max(1, n - na)).fill(b)]);
-  const spots = shuffle([[36, 56], [64, 56], [33, 76], [67, 76], [43, 89], [57, 89], [50, 48]]);
-  const pens = ids.map((id, i) => { const d = obj('peng', SVG.peng, spots[i][0], spots[i][1], 8); glyph(d, id); d._home = spots[i]; d._miss = 0; d.style.zIndex = Math.round(spots[i][1]); popIn(d, i * 120); return d; });
-  const keeper = obj('keeper', SVG.keeper, 50, 66, 8);
-  let px = 50, py = 66, tx = 50, ty = 66, goal = null, carry = null, face = 1, placed = 0, lastT = performance.now();
-  const intro = 'Help Zoe take each penguin to the pool with the same letter!';
-  await talk(intro + ' Tap a penguin.', 6000);
-  lastPrompt = intro + ' Tap a penguin.';
-  await new Promise(resolve => {
-    let idleT;
-    const arm = () => { clearTimeout(idleT); idleT = setTimeout(() => { if (!live()) return; if (!idleOK()) return arm(); Voice.say(carry ? `This penguin says ${snd(byId[carry.dataset.id])}. Which pool?` : 'Tap a penguin!'); arm(); }, 10000); };
-    arm();
-    const arrive = g => {
-      if (g.type === 'peng') {
-        if (g.o._in) return;
-        if (carry && carry !== g.o) carry.classList.remove('carried', 'walk');
-        carry = g.o; carry.classList.add('carried'); sfx.pop();
-        const D = byId[carry.dataset.id]; const t = `This penguin says ${snd(D)}. Which pool?`; lastPrompt = t; Voice.say(t);
-      } else {
-        if (!carry) { Voice.say('Tap a penguin first!'); return; }
-        const d = carry, D = byId[d.dataset.id], pool = g.o; carry = null; d.classList.remove('carried', 'walk');
-        if (pool.dataset.id === d.dataset.id) {
-          d._in = true; record(D.id, d._miss === 0, .5); sfx.good();
-          d.classList.add('swim'); d.style.zIndex = 4;
-          flyTo(d, pool._x + rnd(-7, 7), pool._y + rnd(-4, 0), 600, 12); setTimeout(sfx.splash, 560);
-          pools.forEach(p => p._sign.classList.remove('hint'));
-          Voice.say(`Splash! ${pick(PRAISE)} ${snd(D)}!`);
-          if (++placed === pens.length) { clearTimeout(idleT); lay.onpointerdown = null; setTimeout(resolve, 1100); }
-          else lastPrompt = 'Tap another penguin!';
-        } else {
-          d._miss++; sfx.bad();
-          flyTo(d, d._home[0], d._home[1], 600, 10);
-          Voice.say(`Oops! This penguin says ${snd(D)}. Find the ${snd(D)} pool!`);
-          if (d._miss >= 2) pools.forEach(p => p._sign.classList.toggle('hint', p.dataset.id === D.id));
+  function loadLocal() {
+    try {
+      return normalize(JSON.parse(localStorage.getItem(KEY)));
+    } catch {
+      return DEFAULT();
+    }
+  }
+  function saveLocal() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(P));
+    } catch {
+    }
+  }
+  let P = DEFAULT();
+  const S = (id) => {
+    var _a2;
+    return (_a2 = P.sounds)[id] || (_a2[id] = { intro: false, n: 0, ok: 0, m: 0, box: 0, due: 0, seen: 0 });
+  };
+  const isKnown = (s) => s.m >= 0.8 && s.n >= 8 && s.box >= 2;
+  const introduced = () => CURRICULUM.filter((c) => S(c.id).intro).map((c) => c.id);
+  let cloudRef = null, saving = false, again = false;
+  async function save() {
+    P.updatedAt = Date.now();
+    saveLocal();
+    if (!cloudRef) return;
+    if (saving) {
+      again = true;
+      return;
+    }
+    saving = true;
+    try {
+      await cloudRef.set(JSON.parse(JSON.stringify(P)));
+    } catch {
+    }
+    saving = false;
+    if (again) {
+      again = false;
+      save();
+    }
+  }
+  async function cloudInit() {
+    var _a2;
+    if (!((_a2 = window.claude) == null ? void 0 : _a2.use)) return;
+    try {
+      const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+      if (!db || !user) return;
+      const uid = await user.id();
+      if (!uid) return;
+      const ref = db.doc("data/users/" + uid + "/phonics");
+      const snap = await ref.get();
+      cloudRef = ref;
+      const d = snap.exists ? snap.data() : null;
+      if (d && (d.updatedAt || 0) > (P.updatedAt || 0)) {
+        P = normalize(JSON.parse(JSON.stringify(d)));
+        saveLocal();
+        if (screenName === "home") renderHome();
+      } else if (P.updatedAt && (!d || P.updatedAt > (d.updatedAt || 0))) save();
+    } catch {
+    }
+  }
+  const VOICE_INDEX = (
+    /*VOICE_INDEX*/
+    { "s:s": [0.25, 0.85], "s:a": [1.35, 0.31], "s:t": [1.91, 0.32], "s:p": [2.48, 0.32], "s:i": [3.05, 0.34], "s:n": [3.64, 0.95], "s:m": [4.84, 0.83], "s:d": [5.92, 0.33], "s:g": [6.5, 0.31], "s:o": [7.06, 0.3], "s:c": [7.61, 0.48], "s:k": [7.61, 0.48], "s:ck": [7.61, 0.48], "s:e": [8.34, 0.34], "s:u": [8.93, 0.32], "s:r": [9.5, 0.64], "s:h": [10.39, 0.33], "s:b": [10.97, 0.42], "s:f": [11.64, 0.77], "s:l": [12.66, 0.67], "s:j": [13.58, 0.34], "s:v": [14.17, 0.82], "s:w": [15.24, 0.35], "s:x": [15.84, 0.46], "s:y": [16.55, 0.39], "s:z": [17.19, 0.84], "s:q": [18.28, 0.41], "s:sh": [18.94, 0.9], "s:ch": [20.09, 0.34], "s:th": [20.68, 0.81], "s:ng": [21.74, 0.74], "s:ee": [22.73, 0.71], "s:oo": [23.69, 0.69], "s:ai": [24.63, 0.61], "s:oa": [25.49, 0.66], "s:igh": [26.4, 0.64], "s:ar": [27.29, 0.67], "s:or": [28.21, 0.65], "s:ow": [29.11, 0.64], "s:oi": [30, 0.62], "s:ur": [30.87, 0.6], "l:s": [31.72, 0.92], "l:a": [32.89, 0.98], "l:t": [34.12, 1.03], "l:p": [35.4, 0.86], "l:i": [36.51, 1.08], "l:n": [37.84, 1.16], "l:m": [39.25, 0.99], "l:d": [40.49, 0.93], "l:g": [41.67, 0.91], "l:o": [42.83, 1.48], "l:c": [44.56, 0.87], "l:k": [45.68, 0.91], "l:e": [46.84, 0.84], "l:u": [47.93, 1.07], "l:r": [49.25, 0.93], "l:h": [50.43, 1.04], "l:b": [51.72, 0.97], "l:f": [52.94, 0.96], "l:l": [54.15, 1.11], "l:j": [55.51, 1.02], "l:v": [56.78, 1.01], "l:w": [58.04, 0.89], "l:x": [59.18, 1.03], "l:y": [60.46, 1], "l:z": [61.71, 0.95], "l:q": [62.91, 1.26], "l:sh": [64.42, 0.96], "l:ch": [65.63, 0.95], "l:th": [66.83, 0.97], "l:ng": [68.05, 1.02], "l:ck": [69.32, 0.89], "l:ee": [70.46, 0.89], "l:oo": [71.6, 0.97], "l:ai": [72.82, 0.97], "l:oa": [74.04, 0.89], "l:igh": [75.18, 0.89], "l:ar": [76.32, 0.99], "l:or": [77.56, 1], "l:ow": [78.81, 0.98], "l:oi": [80.04, 1.05], "l:ur": [81.34, 1.04], "Let's play!": [82.63, 0.91], "Tap Play to start!": [83.79, 1.21], "Tap Play for your next lesson!": [85.25, 1.68], "Yes!": [87.18, 0.63], "Great job!": [88.06, 0.81], "You got it!": [89.12, 0.65], "Well done!": [90.02, 0.83], "Super!": [91.1, 0.66], "Brilliant!": [92.01, 0.89], "Hooray!": [93.15, 0.86], "You did it!": [94.26, 0.65], "That one says": [95.16, 1.09], "Find": [96.5, 0.67], "Find the": [97.42, 0.84], "New sound!": [98.51, 0.91], "This letter says": [99.67, 1.2], "Tap the letter and say": [101.12, 1.42], "Help Froggy hop across the pond!": [102.79, 1.87], "Hop to": [104.91, 0.76], "Froggy made it across the pond!": [105.92, 1.9], "Help Zoe take each penguin to the pool with the same letter!": [108.07, 2.97], "Tap a penguin.": [111.29, 1.05], "Tap a penguin!": [112.59, 0.97], "Tap a penguin first!": [113.81, 1.37], "Tap another penguin!": [115.43, 1.19], "This penguin says": [116.87, 1.28], "Which pool?": [118.4, 0.85], "Splash!": [119.5, 0.9], "Oops!": [120.65, 0.61], "pool!": [121.51, 0.61], "All the penguins are swimming!": [122.37, 1.49], "Momo the monkey wants the bananas!": [124.11, 2.19], "Let's build a tower.": [126.55, 1.24], "and stack it!": [128.04, 1.01], "Momo got the bananas!": [129.3, 2.13], "Yum!": [131.68, 0.69], "Hugo the hippo is very hungry!": [132.62, 1.83], "Feed Hugo the": [134.7, 1.13], "apple!": [136.08, 0.64], "Yum yum!": [136.97, 0.85], "Hugo is full!": [138.07, 1.05], "Mama turtle needs help finding her eggs!": [139.37, 2.47], "Find all the eggs that say": [142.09, 1.57], "One!": [143.91, 0.69], "Two!": [144.85, 0.6], "Three!": [145.7, 0.63], "You found them all!": [146.58, 1.13], "That egg says": [147.96, 1.07], "The eggs hatched!": [149.28, 1.16], "Off to the sea, baby turtles!": [150.69, 1.83], "zoo:lion": [152.77, 1.94], "zoo:elephant": [154.96, 1.93], "zoo:giraffe": [157.14, 1.91], "zoo:koala": [159.3, 1.92], "zoo:zebra": [161.47, 1.73], "zoo:panda": [163.45, 1.93], "zoo:kangaroo": [165.63, 2.06], "zoo:penguin": [167.94, 1.99], "zoo:monkey": [170.18, 1.77], "zoo:hippo": [172.2, 1.72], "zoo:flamingo": [174.17, 1.92], "zoo:tiger": [176.34, 1.87], "zoo:crocodile": [178.46, 2.08], "zoo:parrot": [180.79, 2.07], "zoo:turtle": [183.11, 1.81], "zoo:gorilla": [185.17, 1.99], "zoo:rhino": [187.41, 1.83], "zoo:camel": [189.49, 1.79], "zoo:seal": [191.53, 1.91], "zoo:sloth": [193.69, 1.77], "zoo:otter": [195.71, 1.85], "zoo:leopard": [197.81, 1.87], "zoo:hedgehog": [199.93, 1.95], "zoo:llama": [202.13, 1.97] }
+  );
+  const snd = (T) => "⟦s:" + T.id + "⟧";
+  const like = (T) => "⟦l:" + T.id + "⟧";
+  const MARK = /⟦([slz]):([a-z-]+)⟧/;
+  const normKey = (k) => k.toLowerCase().replace(/^[\s,.;]+|[\s,.!?;]+$/g, "");
+  const CLIPS = Object.fromEntries(Object.entries(VOICE_INDEX).map(([k, v]) => [k.includes(":") ? k : normKey(k), v]));
+  function captionOf(text) {
+    return text.replace(new RegExp(MARK.source, "g"), (_, t, id) => t === "s" ? byId[id].say : t === "l" ? "like " + byId[id].word : "".concat(/^[aeiou]/.test(id) ? "An" : "A", " ").concat(id, " came to live at your zoo!"));
+  }
+  function clipParts(text) {
+    const out = [];
+    text.split(new RegExp("(" + MARK.source.replace("([slz]):([a-z-]+)", "[slz]:[a-z-]+") + ")")).forEach((seg) => {
+      const m = seg.match(MARK);
+      if (m) {
+        out.push(m[1] === "z" ? "zoo:" + m[2] : m[1] + ":" + m[2]);
+        return;
+      }
+      seg.replace(/([.!?])\s+/g, "$1\n").split("\n").map(normKey).filter((x) => /[a-z]/.test(x)).forEach((x) => out.push(x));
+    });
+    return out;
+  }
+  const Voice = {
+    tts: null,
+    ttsOff: false,
+    muted: false,
+    dev: null,
+    cur: 0,
+    buf: null,
+    srcs: [],
+    endT: 0,
+    done: null,
+    missing: /* @__PURE__ */ new Set(),
+    async loadClips() {
+      try {
+        let bytes = null;
+        try {
+          const r = await fetch("voice.mp3");
+          if (r.ok) bytes = await r.arrayBuffer();
+        } catch {
+        }
+        if (!bytes && window.VOICE_B64) {
+          const b = atob(window.VOICE_B64), u = new Uint8Array(b.length);
+          for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+          bytes = u.buffer;
+        }
+        if (!bytes) return;
+        const a = ac(false);
+        this.buf = await new Promise((res, rej) => {
+          const p = a.decodeAudioData(bytes, res, rej);
+          if (p == null ? void 0 : p.then) p.then(res, rej);
+        });
+      } catch (e) {
+        console.warn("voice clips unavailable", e);
+      }
+    },
+    builtIn() {
+      return P.settings.voice === "natasha";
+    },
+    playClips(parts, id) {
+      const a = ac();
+      this.halt();
+      $("#sayBtn").classList.add("stop");
+      return new Promise((res) => {
+        this.done = res;
+        const go = () => {
+          if (id !== this.cur || this.done !== res) return;
+          let t = a.currentTime + 0.04;
+          parts.forEach((p, i) => {
+            const [off, dur] = CLIPS[p], isSnd = p.startsWith("s:");
+            if (isSnd && i > 0) t += 0.1;
+            const s = a.createBufferSource();
+            s.buffer = this.buf;
+            s.connect(a.destination);
+            s.start(t, off, dur);
+            this.srcs.push(s);
+            t += dur + (isSnd ? 0.16 : 0.07);
+          });
+          this.endT = setTimeout(() => {
+            if (id === this.cur) $("#sayBtn").classList.remove("stop");
+            this.srcs = [];
+            this.done = null;
+            res();
+          }, (t - a.currentTime) * 1e3);
+        };
+        if (a.state === "running") go();
+        else a.resume().then(go, () => {
+        });
+      });
+    },
+    halt() {
+      this.srcs.forEach((s) => {
+        try {
+          s.stop();
+        } catch {
+        }
+      });
+      this.srcs = [];
+      clearTimeout(this.endT);
+      const d = this.done;
+      this.done = null;
+      d == null ? void 0 : d();
+    },
+    init() {
+      var _a2;
+      this.loadClips();
+      if ("speechSynthesis" in window) {
+        const choose2 = () => {
+          this.pickDevice();
+        };
+        choose2();
+        speechSynthesis.onvoiceschanged = choose2;
+      }
+      if ((_a2 = window.claude) == null ? void 0 : _a2.use) window.claude.use("tts").then((t) => {
+        var _a3;
+        this.tts = t || null;
+        (_a3 = t == null ? void 0 : t.onState) == null ? void 0 : _a3.call(t, ({ state }) => $("#sayBtn").classList.toggle("stop", state !== "idle"));
+      }).catch(() => {
+      });
+    },
+    englishVoices() {
+      try {
+        return speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang));
+      } catch {
+        return [];
+      }
+    },
+    pickDevice() {
+      const vs = this.englishVoices();
+      this.dev = vs.find((v) => v.name === P.settings.devVoice) || bestVoice(vs);
+    },
+    claudeOn() {
+      return this.tts && !this.ttsOff && !["device", "natasha"].includes(P.settings.voice);
+    },
+    say(raw) {
+      const id = ++this.cur, text = captionOf(raw);
+      showCap(text);
+      if (this.muted) return sleep(600 + text.length * 50);
+      if (this.builtIn()) {
+        const parts = clipParts(raw), miss = parts.filter((p) => !CLIPS[p]);
+        miss.forEach((m) => {
+          if (!this.missing.has(m)) {
+            this.missing.add(m);
+            console.warn("no voice clip for", JSON.stringify(m));
+          }
+        });
+        if (this.buf && !miss.length) {
+          try {
+            speechSynthesis.cancel();
+          } catch {
+          }
+          return this.playClips(parts, id);
         }
       }
+      this.halt();
+      if (this.claudeOn()) {
+        return this.tts.speak(text, { voice: P.settings.voice, rate: P.settings.rate, language: "en-AU" }).then(() => {
+        }, (e) => {
+          if ((e == null ? void 0 : e.code) === "stopped") return;
+          if ((e == null ? void 0 : e.code) === "not_granted") {
+            this.ttsOff = true;
+            this.muted = true;
+            return;
+          }
+          if (id === this.cur) return this.device(text);
+        });
+      }
+      return this.device(text);
+    },
+    device(text) {
+      return new Promise((res) => {
+        if (!("speechSynthesis" in window)) return setTimeout(res, 600 + text.length * 50);
+        let done = false;
+        const fin = () => {
+          if (!done) {
+            done = true;
+            res();
+          }
+        };
+        try {
+          speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          if (this.dev) {
+            u.voice = this.dev;
+            u.lang = this.dev.lang;
+          } else u.lang = "en-AU";
+          u.rate = P.settings.rate;
+          u.pitch = 1.15;
+          u.onend = fin;
+          u.onerror = fin;
+          speechSynthesis.speak(u);
+        } catch {
+          fin();
+        }
+        setTimeout(fin, 1800 + text.length * 95);
+      });
+    },
+    speaking() {
+      var _a2, _b2;
+      return this.srcs.length > 0 || ((_b2 = (_a2 = this.tts) == null ? void 0 : _a2.active) == null ? void 0 : _b2.call(_a2)) && this.claudeOn() || "speechSynthesis" in window && speechSynthesis.speaking;
+    },
+    stop() {
+      var _a2, _b2;
+      this.cur++;
+      this.halt();
+      try {
+        speechSynthesis.cancel();
+      } catch {
+      }
+      try {
+        (_b2 = (_a2 = this.tts) == null ? void 0 : _a2.stop) == null ? void 0 : _b2.call(_a2).catch(() => {
+        });
+      } catch {
+      }
+      $("#sayBtn").classList.remove("stop");
+    }
+  };
+  function bestVoice(vs) {
+    const score = (v) => {
+      let s = 0;
+      if (/en[-_]AU/i.test(v.lang)) s += 10;
+      else if (/en[-_](NZ|GB|IE)/i.test(v.lang)) s += 3;
+      if (/natasha|karen|catherine|freya|elsa|female|libby|sonia|serena|kate|hazel|aria|jenny|google uk english female/i.test(v.name)) s += 4;
+      if (/\b(james|william|daniel|david|mark|ryan|thomas|guy|lee|gordon)\b|\bmale\b/i.test(v.name)) s -= 4;
+      if (/natural|neural|premium|enhanced/i.test(v.name)) s += 3;
+      return s;
     };
-    lay.onpointerdown = e => {
-      if (!live()) return; arm();
-      const r = lay.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
-      const pg = e.target.closest('.peng'), pl = e.target.closest('.pool') || e.target.closest('.sign')?._pool;
-      if (pg && !pg._in) { goal = { type: 'peng', o: pg }; tx = pg._x + (pg._x > px ? -6 : 6); ty = pg._y - 3; }
-      else if (pl) { goal = { type: 'pool', o: pl }; tx = pl._x < 50 ? pl._x + 15 : pl._x - 15; ty = pl._y - 6; }
-      else { goal = null; tx = Math.min(92, Math.max(8, x)); ty = Math.min(86, Math.max(42, y)); }
-    };
-    const step = now => {
-      if (!live()) { clearTimeout(idleT); return; }
-      const dt = Math.min(50, now - lastT) / 1000; lastT = now;
-      const dx = tx - px, dyp = (ty - py) * .5625, dist = Math.hypot(dx, dyp);
-      if (dist > .4) { const k = Math.min(1, 30 * dt / dist); px += dx * k; py += (ty - py) * k; if (Math.abs(dx) > .3) face = dx > 0 ? 1 : -1; keeper.classList.add('walk'); carry?.classList.add('walk'); }
-      else { keeper.classList.remove('walk'); carry?.classList.remove('walk'); if (goal) { const g = goal; goal = null; arrive(g); } }
-      place(keeper, px, py); keeper.style.zIndex = Math.round(py) + 6; keeper.style.setProperty('--face', face);
-      if (carry) { const cx = px - 7 * face, cy = py + 3; place(carry, carry._x + (cx - carry._x) * .14, carry._y + (cy - carry._y) * .14); carry.style.zIndex = Math.round(py) + 5; carry.style.setProperty('--face', face); }
-      if (placed < pens.length || goal) requestAnimationFrame(step); else keeper.classList.remove('walk');
-    };
-    requestAnimationFrame(step);
-  });
-  chk();
-  await celebrate('All the penguins are swimming!');
-}
-
-async function gameMonkey() {
-  setScene('jungle');
-  const n = P.settings.perGame, bh = Math.min(15, 62 / n), bw = bh * .5625, TX = 31, G = 86;
-  const cols = ['#ff6b6b', '#ffd23f', '#4dabf7', '#69db7c', '#b197fc', '#ffa94d'];
-  const bananas = obj('bananas', SVG.bananas, 14, 34, 8); bananas.style.cssText += ';z-index:4;cursor:default';
-  const monkey = obj('monkey', SVG.monkey, 46, 79, 9); monkey.style.cssText += ';z-index:30;cursor:default';
-  obj('plank', SVG.plank, TX, G + 2, bw * 2.4).style.cursor = 'default';
-  obj('plank', SVG.plank, 72, 70 + bh / 2 + 2, 40).style.cursor = 'default';
-  await talk("Momo the monkey wants the bananas! Let's build a tower.", 5000);
-  let h = 0;
-  for (let r = 0; r < n; r++) {
-    const target = pickTarget(), T = byId[target], ids = optionsFor(target), xs = spread(ids.length, 58, 86);
-    const blocks = ids.map((id, i) => { const b = obj('block', '', xs[i], 70, bw); b.style.height = `calc(var(--u)*${bw})`; b.style.setProperty('--c', cols[(r * 2 + i) % 6]); b.style.setProperty('--bs', `calc(var(--u)*${bw})`); glyph(b, id); popIn(b, i * 90); return b; });
-    const q = `Find ${snd(T)} and stack it!`;
-    ask(r === 0 ? `Find ${snd(T)}, ${like(T)}, and stack it!` : q, q);
-    const b = await choose(blocks, target, q); chk();
-    praise(T);
-    blocks.filter(x => x !== b).forEach(poof);
-    b.style.zIndex = 10 + h; b.style.cursor = 'default';
-    await anim(flyTo(b, TX, G - bh / 2 - h * bh, 650, 18));
-    b.animate([{ transform: 'scale(1.15,.82)' }, { transform: 'scale(1)' }], { duration: 260 }); sfx.pop(); h++;
-    await wait(250);
+    return [...vs].sort((a, b) => score(b) - score(a))[0] || null;
   }
-  const top = G - h * bh;
-  monkey.style.setProperty('--face', -1);
-  await anim(flyTo(monkey, TX, top - 8.5, 800, 18));
-  await wait(300);
-  await anim(flyTo(monkey, 17, 42, 700, 12));
-  poof(bananas); sfx.crunch(); hearts(17, 30);
-  await celebrate('Momo got the bananas! Yum!');
-}
-
-async function gameHippo() {
-  setScene('hippo');
-  const hippo = obj('hippo', SVG.hippo, 22, 56, 26);
-  obj('water', SVG.water, 22, 82, 48).style.cssText += ';z-index:5;cursor:default';
-  const mouth = [22, 65];
-  const shake = () => hippo.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-6deg)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(-4deg)' }, { transform: 'rotate(0)' }], { duration: 600 });
-  await talk('Hugo the hippo is very hungry!', 3500);
-  const n = P.settings.perGame;
-  for (let r = 0; r < n; r++) {
-    const target = pickTarget(), T = byId[target], ids = optionsFor(target), xs = spread(ids.length, 56, 88);
-    const apples = ids.map((id, i) => { const a = obj('apple', SVG.apple, xs[i], 74 + rnd(-3, 3), 9); glyph(a, id); popIn(a, i * 90); return a; });
-    const q = `Feed Hugo the ${snd(T)} apple!`;
-    ask(r === 0 ? `Feed Hugo the ${snd(T)} apple. ${snd(T)}, ${like(T)}!` : q, q);
-    const a = await choose(apples, target, q, shake); chk();
-    praise(T);
-    apples.filter(x => x !== a).forEach(poof);
-    a.style.zIndex = 8; hippo.classList.add('open');
-    await anim(flyTo(a, mouth[0], mouth[1], 650, 20));
-    a.animate([{ transform: 'scale(1)' }, { transform: 'scale(0)' }], { duration: 180, fill: 'forwards' });
-    hippo.classList.remove('open'); hippo.classList.add('chomp'); sfx.crunch();
-    await wait(800); hippo.classList.remove('chomp'); a.remove();
+  function showCap(text) {
+    const c = $("#cap");
+    c.textContent = text;
+    c.hidden = screenName !== "game" || !!document.querySelector("#layer .banner");
   }
-  hippo.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-6%)' }, { transform: 'translateY(0)' }, { transform: 'translateY(-6%)' }, { transform: 'translateY(0)' }], { duration: 900 });
-  hearts(22, 36);
-  await celebrate('Yum yum! Hugo is full!');
-}
-
-async function gameTurtle() {
-  setScene('beach');
-  obj('turtle', SVG.turtle, 15, 52, 22).style.cursor = 'default';
-  const nest = obj('nest', SVG.basket, 50, 88, 20); nest.style.cssText += ';z-index:2;cursor:default';
-  await talk('Mama turtle needs help finding her eggs!', 4000);
-  const hunts = Math.max(1, Math.round(P.settings.perGame / 2)), got = [];
-  for (let h = 0; h < hunts; h++) {
-    const target = pickTarget(), T = byId[target], k = S(target).n < 4 ? 2 : 3, others = distractors(target, 2);
-    const ids = shuffle([...Array(k).fill(target), ...Array.from({ length: 6 - k }, (_, i) => others[i % others.length])]);
-    const spots = shuffle([[36, 50], [58, 48], [80, 52], [34, 70], [57, 68], [80, 72]]);
-    const eggs = ids.map((id, i) => { const e = obj('egg', SVG.egg, spots[i][0] + rnd(-2, 2), spots[i][1] + rnd(-2, 2), 7); glyph(e, id); popIn(e, i * 80); return e; });
-    const q = `Find all the eggs that say ${snd(T)}!`;
-    ask(h === 0 ? `${q} ${like(T)}` : q, q);
-    await new Promise(res => {
-      let found = 0, miss = 0, totalMiss = 0, idles = 0, t;
-      const hint = () => eggs.forEach(e => e.classList.toggle('hint', e.dataset.id === target && !e._got));
-      const arm = () => { clearTimeout(t); t = setTimeout(() => { if (!live()) return; if (!idleOK()) return arm(); idles++; Voice.say(q); if (idles >= 2) hint(); arm(); }, 9000); };
-      arm();
-      eggs.forEach(e => { e.onpointerdown = ev => {
-        ev.preventDefault(); if (e._got || !live()) return; arm();
-        if (e.dataset.id === target) {
-          e._got = true; e.classList.remove('hint'); record(target, miss === 0); miss = 0; found++; sfx.good();
-          const c = got.length; got.push(e); e.style.zIndex = 3; e.style.cursor = 'default';
-          flyTo(e, 50 + ((c % 5) - 2) * 2.6, 86 - Math.floor(c / 5) * 1.5, 600, 14);
-          e.animate([{ transform: 'scale(1)' }, { transform: 'scale(.62)' }], { duration: 600, fill: 'forwards' });
-          Voice.say(found === k ? `${pick(PRAISE)} You found them all!` : `${['One', 'Two', 'Three'][found - 1]}! ${snd(T)}!`);
-          if (found === k) { clearTimeout(t); eggs.forEach(x => { x.onpointerdown = null; }); setTimeout(res, 1000); }
-        } else { miss++; totalMiss++; sfx.bad(); wobble(e); Voice.say(`That egg says ${snd(byId[e.dataset.id])}. Find ${snd(T)}!`); if (totalMiss >= 2) hint(); }
-      }; });
+  let actx = null;
+  const ac = () => {
+    actx || (actx = new (window.AudioContext || window.webkitAudioContext)());
+    if (actx.state !== "running") actx.resume().catch(() => {
     });
+    return actx;
+  };
+  const unlockAudio = () => {
+    const a = ac();
+    try {
+      const s = a.createBufferSource();
+      s.buffer = a.createBuffer(1, 1, 22050);
+      s.connect(a.destination);
+      s.start(0);
+    } catch {
+    }
+  };
+  ["pointerup", "touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, unlockAudio, { capture: true, passive: true }));
+  function tone(freqs, dur = 0.1, type = "triangle", vol = 0.12) {
+    try {
+      const a = ac(), t0 = a.currentTime;
+      if (a.state !== "running") return;
+      freqs.forEach((f, i) => {
+        const o = a.createOscillator(), g = a.createGain();
+        o.type = type;
+        o.frequency.value = f;
+        g.gain.setValueAtTime(1e-4, t0 + i * dur);
+        g.gain.exponentialRampToValueAtTime(vol, t0 + i * dur + 0.02);
+        g.gain.exponentialRampToValueAtTime(1e-4, t0 + (i + 1) * dur + 0.06);
+        o.connect(g).connect(a.destination);
+        o.start(t0 + i * dur);
+        o.stop(t0 + (i + 1) * dur + 0.1);
+      });
+    } catch {
+    }
+  }
+  function noise(dur = 0.3, vol = 0.25, freq = 900) {
+    try {
+      const a = ac();
+      if (a.state !== "running") return;
+      const b = a.createBuffer(1, Math.floor(a.sampleRate * dur), a.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2;
+      const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+      s.buffer = b;
+      f.type = "bandpass";
+      f.frequency.value = freq;
+      g.gain.value = vol;
+      s.connect(f).connect(g).connect(a.destination);
+      s.start();
+    } catch {
+    }
+  }
+  const sfx = {
+    good: () => tone([660, 880, 1320], 0.08),
+    bad: () => tone([320, 240], 0.12, "sine", 0.08),
+    pop: () => tone([880], 0.06, "square", 0.04),
+    win: () => tone([523, 659, 784, 1047, 1319], 0.09),
+    splash: () => noise(0.45, 0.3, 700),
+    crunch: () => {
+      noise(0.12, 0.3, 2200);
+      setTimeout(() => noise(0.12, 0.3, 1800), 260);
+    }
+  };
+  let L = null, RUN = 0;
+  const ABORT = { abort: true };
+  const live = () => !!L && L.run === RUN;
+  const chk = () => {
+    if (!live()) throw ABORT;
+  };
+  const wait = async (ms) => {
+    await sleep(ms);
     chk();
-    eggs.filter(e => !e._got).forEach(poof);
+  };
+  const anim = async (a) => {
+    try {
+      await a.finished;
+    } catch {
+    }
+    chk();
+  };
+  async function talk(text, max = 4500) {
+    await Promise.race([Voice.say(text), sleep(max)]);
+    chk();
+  }
+  let lastPrompt = "Tap Play to start!";
+  let idleCount = 0;
+  const idleOK = () => !document.hidden && ++idleCount <= 3;
+  document.addEventListener("pointerdown", () => {
+    idleCount = 0;
+  }, true);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) Voice.stop();
+  });
+  function ask(text, repeatText) {
+    lastPrompt = repeatText || text;
+    return Voice.say(text);
+  }
+  function record(id, ok, w = 1) {
+    var _a2;
+    const s = S(id);
+    s.n += 1;
+    if (ok) s.ok += 1;
+    s.m += 0.25 * w * ((ok ? 1 : 0) - s.m);
+    s.seen = Date.now();
+    const t = (_a2 = L.tally)[id] || (_a2[id] = { n: 0, ok: 0 });
+    t.n += w;
+    if (ok) t.ok += w;
+  }
+  function canIntroduce() {
+    const ids = introduced();
+    return ids.filter((id) => S(id).m < 0.6).length <= 1 && ids.every((id) => S(id).n >= 6);
+  }
+  function nextLocked() {
+    const singlesDone = CURRICULUM.filter((c) => c.kind === 1).every((c) => isKnown(S(c.id)));
+    for (const c of CURRICULUM) {
+      if (S(c.id).intro) continue;
+      if (c.kind === 2 && !singlesDone) return null;
+      return c;
+    }
+    return null;
+  }
+  function planLesson() {
+    const newOnes = [];
+    if (!introduced().length) newOnes.push("s", "a");
+    else {
+      const nx = nextLocked();
+      if (nx && canIntroduce()) newOnes.push(nx.id);
+    }
+    newOnes.forEach((id) => {
+      S(id).intro = true;
+    });
+    const pool = introduced(), now = Date.now();
+    const scored = pool.map((id) => {
+      const s = S(id);
+      let p = (1 - s.m) * 60;
+      if (newOnes.includes(id)) p += 100;
+      if (s.due <= now) p += 25 + Math.min(20, (now - s.due) / 864e5 * 5);
+      if (isKnown(s)) p -= 30;
+      return { id, p: p + Math.random() * 8 };
+    }).sort((a, b) => b.p - a.p);
+    const focus = scored.slice(0, Math.min(3, pool.length)).map((x) => x.id);
+    return { newOnes, focus, review: pool.filter((id) => !focus.includes(id)), pool, tally: {}, last: null };
+  }
+  function applyLesson() {
+    const now = Date.now();
+    for (const [id, t] of Object.entries(L.tally)) {
+      if (t.n < 1) continue;
+      const s = S(id), acc = t.ok / t.n;
+      if (acc >= 0.75) s.box = Math.min(5, s.box + 1);
+      else if (acc < 0.5) s.box = Math.max(0, s.box - 1);
+      s.due = now + INTERVALS[s.box];
+    }
+  }
+  function weightedPick(ids, wf) {
+    const ws = ids.map(wf), tot = ws.reduce((a, b) => a + b, 0);
+    let r = Math.random() * tot;
+    for (let i = 0; i < ids.length; i++) {
+      r -= ws[i];
+      if (r <= 0) return ids[i];
+    }
+    return ids[ids.length - 1];
+  }
+  function pickTarget() {
+    const c = L.review.length && Math.random() < 0.25 ? L.review : L.focus;
+    const id = weightedPick(c, (x) => (1.25 - S(x).m) * (x === L.last ? 0.15 : 1) * (L.newOnes.includes(x) ? 1.6 : 1));
+    L.last = id;
+    return id;
+  }
+  function distractors(target, k) {
+    const T = byId[target], res = [];
+    const ok = (id) => id !== target && byId[id].g !== T.g && !res.some((r) => byId[r].g === byId[id].g) && !(CONFUSE.has(target + "|" + id) && !(isKnown(S(target)) && isKnown(S(id))));
+    const cands = L.pool.map((id) => ({ id, s: Math.random() + (isKnown(S(id)) ? 0.5 : 0) + (L.focus.includes(id) ? 0.3 : 0) })).sort((a, b) => b.s - a.s).map((x) => x.id);
+    for (const id of cands) {
+      if (res.length >= k) break;
+      if (ok(id)) res.push(id);
+    }
+    for (const c of CURRICULUM) {
+      if (res.length >= k) break;
+      if (c.kind === 1 && !L.pool.includes(c.id) && ok(c.id)) res.push(c.id);
+    }
+    return res;
+  }
+  function nOpts(target) {
+    const s = S(target);
+    if (s.n < 4 || L.pool.length < 3) return 2;
+    if (s.m > 0.8 && L.pool.length >= 5) return 4;
+    return 3;
+  }
+  const optionsFor = (target) => shuffle([target, ...distractors(target, nOpts(target) - 1)]);
+  const spread = (n, a, b) => n === 1 ? [(a + b) / 2] : Array.from({ length: n }, (_, i) => a + i * (b - a) / (n - 1));
+  const SVG = {
+    keeper: '<svg viewBox="0 0 100 160"><ellipse cx="50" cy="154" rx="30" ry="5" fill="#000" opacity=".15"/><rect x="34" y="104" width="13" height="42" rx="5" fill="#b08a4f"/><rect x="53" y="104" width="13" height="42" rx="5" fill="#b08a4f"/><rect x="29" y="140" width="20" height="12" rx="5" fill="#5a3b22"/><rect x="51" y="140" width="22" height="12" rx="5" fill="#5a3b22"/><path d="M22 76q-8 20 0 38" stroke="#e9b48a" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M78 76q10 18 2 36" stroke="#e9b48a" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M28 64h44q8 0 10 16l2 10-12 2v20H28V92l-12-2 2-10q2-16 10-16z" fill="#3f8f5a"/><rect x="28" y="100" width="44" height="8" fill="#5a3b22"/><rect x="54" y="74" width="12" height="12" rx="3" fill="#ffd23f"/><path d="M40 64l10 11 10-11z" fill="#f6efe0"/><path d="M30 40q-8 24 8 34q-4-16 0-28z" fill="#6b3e1f"/><circle cx="50" cy="42" r="21" fill="#f0c19a"/><circle cx="43" cy="43" r="3" fill="#2b2340"/><circle cx="58" cy="43" r="3" fill="#2b2340"/><path d="M44 52q6 5 12 0" stroke="#2b2340" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="38" cy="50" r="4" fill="#ff9e7a" opacity=".55"/><circle cx="63" cy="50" r="4" fill="#ff9e7a" opacity=".55"/><ellipse cx="50" cy="28" rx="34" ry="7" fill="#d9b26a"/><path d="M32 28q2-22 18-22t18 22z" fill="#e8c77f"/><rect x="32" y="21" width="36" height="5" fill="#7a5a2a"/></svg>',
+    peng: '<svg viewBox="0 0 100 120"><ellipse cx="50" cy="116" rx="28" ry="4" fill="#000" opacity=".15"/><path d="M38 106l-12 8h18zM62 106l12 8H56z" fill="#ff9f1c"/><path d="M20 58q-16 22-6 42q10-12 10-32z" fill="#26283a"/><path d="M80 58q16 22 6 42q-10-12-10-32z" fill="#26283a"/><ellipse cx="50" cy="66" rx="32" ry="46" fill="#26283a"/><ellipse cx="50" cy="76" rx="24" ry="33" fill="#fff"/><ellipse cx="50" cy="40" rx="24" ry="19" fill="#26283a"/><circle cx="41" cy="35" r="6.5" fill="#fff"/><circle cx="59" cy="35" r="6.5" fill="#fff"/><circle cx="42.5" cy="36" r="3.2" fill="#2b2340"/><circle cx="60.5" cy="36" r="3.2" fill="#2b2340"/><path d="M43 44h14l-7 8z" fill="#ff9f1c"/><circle cx="34" cy="46" r="3.5" fill="#ff8fab" opacity=".6"/><circle cx="66" cy="46" r="3.5" fill="#ff8fab" opacity=".6"/></svg>',
+    monkey: '<svg viewBox="0 0 120 130"><ellipse cx="60" cy="126" rx="30" ry="4" fill="#000" opacity=".15"/><path d="M86 104q32 0 26-32q-4-16-16-10" stroke="#8a5a2b" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M40 112q-4 10 6 12M80 112q4 10-6 12" stroke="#8a5a2b" stroke-width="10" stroke-linecap="round" fill="none"/><ellipse cx="60" cy="94" rx="30" ry="30" fill="#9c6b3c"/><ellipse cx="60" cy="100" rx="18" ry="20" fill="#e8c49a"/><path d="M34 84q-16 14-10 30M86 84q16 14 10 30" stroke="#9c6b3c" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="30" cy="46" r="12" fill="#9c6b3c"/><circle cx="30" cy="46" r="6" fill="#e8c49a"/><circle cx="90" cy="46" r="12" fill="#9c6b3c"/><circle cx="90" cy="46" r="6" fill="#e8c49a"/><circle cx="60" cy="46" r="28" fill="#9c6b3c"/><path d="M40 50q0-18 20-12q20-6 20 12q0 22-20 22t-20-22z" fill="#e8c49a"/><circle cx="51" cy="46" r="4" fill="#2b2340"/><circle cx="69" cy="46" r="4" fill="#2b2340"/><circle cx="57" cy="56" r="1.6" fill="#6b3e1f"/><circle cx="63" cy="56" r="1.6" fill="#6b3e1f"/><path d="M52 62q8 6 16 0" stroke="#6b3e1f" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
+    bananas: '<svg viewBox="0 0 100 80"><path d="M50 4v14" stroke="#6b4a1f" stroke-width="8" stroke-linecap="round"/><path d="M48 16C20 20 10 46 18 70C26 52 36 36 52 30Z" fill="#ffd23f" stroke="#c99a00" stroke-width="3"/><path d="M52 16C80 20 90 46 82 70C74 52 64 36 48 30Z" fill="#ffd23f" stroke="#c99a00" stroke-width="3"/><path d="M50 18C38 34 40 56 50 76C60 56 62 34 50 18Z" fill="#ffe066" stroke="#c99a00" stroke-width="3"/></svg>',
+    baby: '<svg viewBox="0 0 100 60"><ellipse cx="50" cy="56" rx="34" ry="4" fill="#000" opacity=".15"/><ellipse cx="22" cy="48" rx="12" ry="6" fill="#6cc06f"/><ellipse cx="70" cy="48" rx="12" ry="6" fill="#6cc06f"/><ellipse cx="84" cy="36" rx="13" ry="11" fill="#7cc67f"/><circle cx="88" cy="33" r="2.6" fill="#2b2340"/><path d="M16 46C16 12 72 12 72 46Z" fill="#3f8f5a"/><path d="M30 36l14-10 14 10-14 8z" fill="#5fae6a"/></svg>',
+    frog: '<svg viewBox="0 0 140 120"><ellipse cx="70" cy="112" rx="46" ry="6" fill="#000" opacity=".15"/><ellipse cx="30" cy="100" rx="22" ry="10" fill="#3f9e3c"/><ellipse cx="110" cy="100" rx="22" ry="10" fill="#3f9e3c"/><ellipse cx="70" cy="78" rx="50" ry="34" fill="#5cc35a"/><ellipse cx="70" cy="90" rx="30" ry="17" fill="#c8f0a0"/><circle cx="44" cy="40" r="20" fill="#5cc35a"/><circle cx="96" cy="40" r="20" fill="#5cc35a"/><circle cx="44" cy="40" r="12" fill="#fff"/><circle cx="96" cy="40" r="12" fill="#fff"/><circle cx="47" cy="42" r="6" fill="#2b2340"/><circle cx="99" cy="42" r="6" fill="#2b2340"/><path d="M46 64q24 18 48 0" fill="none" stroke="#2b6b2b" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="68" r="6" fill="#ff9e7a" opacity=".5"/><circle cx="106" cy="68" r="6" fill="#ff9e7a" opacity=".5"/></svg>',
+    pad: '<svg viewBox="0 0 200 110"><ellipse cx="100" cy="60" rx="92" ry="40" fill="#1f6f3a" opacity=".45"/><path d="M100 52L190.6 45.1A92 40 0 1 1 170.5 26.3Z" fill="#6cc551"/><path d="M100 52L28 40M100 52L60 86M100 52L150 87M100 52L36 68M100 52L118 13" stroke="#8edc6e" stroke-width="4" stroke-linecap="round"/></svg>',
+    goalPad: '<svg viewBox="0 0 200 130"><ellipse cx="100" cy="80" rx="92" ry="40" fill="#1f6f3a" opacity=".45"/><path d="M100 72L190.6 65.1A92 40 0 1 1 170.5 46.3Z" fill="#6cc551"/><g transform="translate(70 52)"><ellipse rx="12" ry="26" fill="#ff8fab" transform="rotate(-45)"/><ellipse rx="12" ry="26" fill="#ff8fab" transform="rotate(45)"/><ellipse rx="12" ry="28" fill="#ffb3c6"/><circle r="9" fill="#ffd23f"/></g></svg>',
+    log: '<svg viewBox="0 0 240 70"><rect x="10" y="12" width="220" height="46" rx="23" fill="#9c6b3c"/><ellipse cx="220" cy="35" rx="14" ry="23" fill="#d9a066"/><ellipse cx="220" cy="35" rx="7" ry="12" fill="none" stroke="#9c6b3c" stroke-width="3"/><path d="M40 26h80M70 44h90" stroke="#7a5230" stroke-width="4" stroke-linecap="round"/></svg>',
+    pool: '<svg viewBox="0 0 300 160"><defs><linearGradient id="gPool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fd0f5"/><stop offset="1" stop-color="#2b8fd6"/></linearGradient></defs><ellipse cx="150" cy="88" rx="148" ry="68" fill="#cfe6f5"/><ellipse cx="150" cy="82" rx="146" ry="64" fill="#fff"/><ellipse cx="150" cy="84" rx="128" ry="52" fill="url(#gPool)"/><ellipse cx="110" cy="72" rx="40" ry="8" fill="none" stroke="#fff" stroke-width="4" opacity=".5"/><ellipse cx="190" cy="100" rx="30" ry="6" fill="none" stroke="#fff" stroke-width="4" opacity=".4"/><path d="M226 66l22 4 4 14-30 2z" fill="#fff"/><path d="M226 66l22 4-8 6z" fill="#dff1fb"/></svg>',
+    sign: '<svg viewBox="0 0 120 130"><rect x="53" y="60" width="14" height="70" rx="4" fill="#8a5a2b"/><rect x="6" y="6" width="108" height="72" rx="14" fill="#f6d38f" stroke="#8a5a2b" stroke-width="6"/></svg>',
+    hippo: '<svg viewBox="0 0 240 200"><ellipse cx="62" cy="28" rx="15" ry="13" fill="#8e7fa8"/><ellipse cx="62" cy="30" rx="7" ry="6" fill="#ff9fb0"/><ellipse cx="178" cy="28" rx="15" ry="13" fill="#8e7fa8"/><ellipse cx="178" cy="30" rx="7" ry="6" fill="#ff9fb0"/><ellipse cx="120" cy="72" rx="82" ry="56" fill="#a596c0"/><circle cx="84" cy="54" r="11" fill="#fff"/><circle cx="156" cy="54" r="11" fill="#fff"/><circle cx="86" cy="56" r="5.5" fill="#2b2340"/><circle cx="154" cy="56" r="5.5" fill="#2b2340"/><ellipse cx="120" cy="130" rx="104" ry="56" fill="#b5a7cf"/><ellipse cx="94" cy="100" rx="8" ry="5" fill="#6d5f87"/><ellipse cx="146" cy="100" rx="8" ry="5" fill="#6d5f87"/><circle cx="44" cy="132" r="10" fill="#ff9fb0" opacity=".5"/><circle cx="196" cy="132" r="10" fill="#ff9fb0" opacity=".5"/><g class="mouth"><path d="M66 148q54 14 108 0q-10 16-54 16t-54-16z" fill="#c2456a"/><rect x="84" y="148" width="10" height="10" rx="3" fill="#fff"/><rect x="146" y="148" width="10" height="10" rx="3" fill="#fff"/></g></svg>',
+    water: '<svg viewBox="0 0 400 80"><path d="M6 24q47-14 97 0t97 0 97 0 97 0Q394 80 200 80T6 24z" fill="#3f9fdc" opacity=".92"/><path d="M30 34q30-8 60 0M180 40q30-8 60 0M300 32q30-8 60 0" stroke="#fff" stroke-width="5" fill="none" opacity=".5" stroke-linecap="round"/></svg>',
+    fence: '<svg viewBox="0 0 400 120"><rect x="0" y="30" width="400" height="18" rx="6" fill="#c98b4a"/><rect x="0" y="74" width="400" height="18" rx="6" fill="#c98b4a"/><rect x="8" y="8" width="26" height="112" rx="6" fill="#a86d34"/><rect x="138" y="8" width="26" height="112" rx="6" fill="#a86d34"/><rect x="236" y="8" width="26" height="112" rx="6" fill="#a86d34"/><rect x="366" y="8" width="26" height="112" rx="6" fill="#a86d34"/></svg>',
+    apple: '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="96" rx="30" ry="4" fill="#000" opacity=".15"/><path d="M50 30C20 10 4 40 12 66C20 92 40 96 50 88C60 96 80 92 88 66C96 40 80 10 50 30Z" fill="#e63946"/><path d="M50 30q2-14 10-20" stroke="#6b3e1f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M56 22q14-14 26-6q-12 10-26 6z" fill="#5fbf4a"/><ellipse cx="28" cy="46" rx="6" ry="11" fill="#fff" opacity=".35"/></svg>',
+    turtle: '<svg viewBox="0 0 200 130"><ellipse cx="100" cy="122" rx="86" ry="7" fill="#000" opacity=".15"/><ellipse cx="44" cy="108" rx="26" ry="11" fill="#5fae6a" transform="rotate(-12 44 108)"/><ellipse cx="146" cy="110" rx="24" ry="10" fill="#5fae6a" transform="rotate(14 146 110)"/><ellipse cx="172" cy="74" rx="24" ry="19" fill="#7cc67f"/><circle cx="180" cy="68" r="5" fill="#2b2340"/><circle cx="181.5" cy="66.5" r="1.6" fill="#fff"/><path d="M174 84q8 5 16 0" stroke="#2f6e44" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M28 96C28 26 152 26 152 96Z" fill="#3f8f5a"/><path d="M60 80l30-20 30 20-30 16zM40 90l20-10M140 90l-20-10M90 60V40" stroke="#7cc67f" stroke-width="5" fill="#4fa06a" stroke-linejoin="round"/><rect x="20" y="90" width="140" height="13" rx="6.5" fill="#2f6e44"/></svg>',
+    egg: '<svg viewBox="0 0 80 80"><ellipse cx="40" cy="77" rx="26" ry="4" fill="#000" opacity=".15"/><circle cx="40" cy="40" r="36" fill="#fffaf0"/><circle cx="40" cy="40" r="36" fill="none" stroke="#eadfca" stroke-width="3"/><ellipse cx="26" cy="24" rx="7" ry="11" fill="#fff" transform="rotate(30 26 24)"/></svg>',
+    basket: '<svg viewBox="0 0 220 90"><ellipse cx="110" cy="50" rx="106" ry="38" fill="#e0bd7c"/><ellipse cx="110" cy="46" rx="88" ry="28" fill="#b98d4a"/><ellipse cx="110" cy="52" rx="70" ry="18" fill="#9c7438"/></svg>',
+    plank: '<svg viewBox="0 0 400 40"><rect x="0" y="4" width="400" height="30" rx="10" fill="#b97f36"/><rect x="0" y="4" width="400" height="10" rx="5" fill="#d39a4a"/></svg>',
+    arrow: '<svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="44" fill="#2f9e44"/><circle cx="50" cy="49" r="44" fill="#51cf66"/><path d="M30 49H66M52 34l15 15-15 15" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+    star: '<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8z" fill="#fff" stroke="#e8a400" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    play: '<svg viewBox="0 0 24 24"><path d="M6 3.5v17l14-8.5z" fill="#fff"/></svg>'
+  };
+  function cloud(x, y, s) {
+    return '<g transform="translate('.concat(x, " ").concat(y, ") scale(").concat(s, ')" fill="#fff"><circle cx="0" cy="20" r="34"/><circle cx="40" cy="0" r="44"/><circle cx="86" cy="18" r="34"/><rect x="0" y="18" width="86" height="36" rx="18"/></g>');
+  }
+  function tufts(seed, y0, y1, n, col) {
+    let s = seed, out = "";
+    const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < n; i++) {
+      const x = r() * 1600, y = y0 + r() * (y1 - y0), k = 0.6 + r() * 0.9;
+      out += '<path d="M'.concat(x, " ").concat(y, "q").concat(4 * k, " ").concat(-18 * k, " ").concat(8 * k, " 0q").concat(4 * k, " ").concat(-24 * k, " ").concat(10 * k, " 0q").concat(5 * k, " ").concat(-16 * k, " ").concat(9 * k, ' 0z" fill="').concat(col, '"/>');
+    }
+    return out;
+  }
+  function flowers(seed, y0, y1, n) {
+    let s = seed, out = "";
+    const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+    const cs = ["#fff", "#ffd23f", "#ff8fab", "#b197fc"];
+    for (let i = 0; i < n; i++) {
+      const x = r() * 1600, y = y0 + r() * (y1 - y0), c = cs[Math.floor(r() * 4)];
+      out += '<g transform="translate('.concat(x, " ").concat(y, ')"><circle r="6" cx="-6" fill="').concat(c, '"/><circle r="6" cx="6" fill="').concat(c, '"/><circle r="6" cy="-6" fill="').concat(c, '"/><circle r="6" cy="6" fill="').concat(c, '"/><circle r="4" fill="#ffb703"/></g>');
+    }
+    return out;
+  }
+  function gate(x, y, s) {
+    let bars = "";
+    for (let bx = 62; bx < 220; bx += 26) bars += '<rect x="'.concat(bx, '" y="150" width="9" height="140" rx="4" fill="#2f6e44"/>');
+    return '<g transform="translate('.concat(x, " ").concat(y, ") scale(").concat(s, ')"><path d="M-6 120Q140 30 286 120" stroke="#6b3e1f" stroke-width="20" fill="none"/>').concat(bars, '<rect x="40" y="200" width="200" height="10" fill="#2f6e44"/><rect x="0" y="80" width="44" height="210" rx="6" fill="#a86d34"/><rect x="236" y="80" width="44" height="210" rx="6" fill="#a86d34"/><rect x="-8" y="70" width="60" height="22" rx="6" fill="#8a5a2b"/><rect x="228" y="70" width="60" height="22" rx="6" fill="#8a5a2b"/><rect x="48" y="0" width="184" height="78" rx="18" fill="#ffd23f" stroke="#6b3e1f" stroke-width="8"/><text x="140" y="58" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="56" fill="#2b2340">ZOO</text></g>');
+  }
+  function acacia(x, y, s) {
+    return '<g transform="translate('.concat(x, " ").concat(y, ") scale(").concat(s, ')"><path d="M0 0q-4-70 10-120M6-60q30-30 50-56M4-80q-30-20-46-40" stroke="#7a5230" stroke-width="12" fill="none" stroke-linecap="round"/><ellipse cx="6" cy="-128" rx="96" ry="26" fill="#4f9a3a"/><ellipse cx="-30" cy="-140" rx="56" ry="18" fill="#62b04a"/><ellipse cx="44" cy="-142" rx="50" ry="16" fill="#62b04a"/></g>');
+  }
+  function palm(x) {
+    let leaves = "";
+    [[-150, -40], [-90, -90], [0, -110], [90, -90], [150, -30], [-60, 40], [70, 40]].forEach(([dx, dy]) => {
+      leaves += '<path d="M'.concat(x, " 250q").concat(dx * 0.5, " ").concat(dy - 40, " ").concat(dx, " ").concat(dy, "q").concat(-dx * 0.4, " ").concat(-dy * 0.1 + 30, " ").concat(-dx, " ").concat(-dy, 'z" fill="#3f9e3c"/>');
+    });
+    return '<path d="M'.concat(x + 20, " 900C").concat(x, " 700 ").concat(x + 40, " 450 ").concat(x, ' 250" stroke="#8a5a2b" stroke-width="40" fill="none"/><path d="M').concat(x + 4, " 330h36M").concat(x + 10, " 430h36M").concat(x + 18, " 530h36M").concat(x + 22, " 640h36M").concat(x + 22, ' 760h36" stroke="#6b4320" stroke-width="6"/>').concat(leaves);
+  }
+  function bgFence(y) {
+    let o = '<rect x="0" y="'.concat(y + 18, '" width="1600" height="14" fill="#e8c48f"/><rect x="0" y="').concat(y + 52, '" width="1600" height="14" fill="#e8c48f"/>');
+    for (let x = 20; x < 1600; x += 120) o += '<rect x="'.concat(x, '" y="').concat(y, '" width="18" height="86" rx="5" fill="#c9965c"/>');
+    return o;
+  }
+  let sceneN = 0;
+  function scene(kind) {
+    let s = '<svg class="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0ff"/><stop offset="1" stop-color="#dcf4ff"/></linearGradient><linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fd0f5"/><stop offset="1" stop-color="#2b8fd6"/></linearGradient><linearGradient id="gGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93da66"/><stop offset="1" stop-color="#5db546"/></linearGradient></defs><rect width="1600" height="900" fill="url(#gSky)"/><circle cx="1460" cy="110" r="120" fill="#fff6c2" opacity=".55"/><circle cx="1460" cy="110" r="70" fill="#ffd23f"/>'.concat(cloud(170, 90, 1)).concat(cloud(700, 60, 0.75)).concat(cloud(1080, 150, 0.55));
+    if (kind === "pond") {
+      s += '<path d="M0 250C300 190 600 230 900 220S1400 190 1600 230V900H0Z" fill="#b9e68f"/><path d="M0 290C400 260 1200 260 1600 290V900H0Z" fill="#7cc95a"/><path d="M-40 320C400 290 1200 290 1640 320V940H-40Z" fill="url(#gWater)"/>';
+      for (let i = 0; i < 9; i++) s += '<ellipse cx="'.concat((i * 197 + 90) % 1600, '" cy="').concat(380 + i * 131 % 460, '" rx="').concat(50 + i % 3 * 20, '" ry="7" fill="none" stroke="#fff" stroke-width="4" opacity=".35"/>');
+      s += '<path d="M40 900q-10-120 10-220M70 900q10-100 40-190M1540 900q-14-110 6-210M1570 900q10-90 26-170" stroke="#3f7d2c" stroke-width="10" stroke-linecap="round" fill="none"/><ellipse cx="50" cy="680" rx="10" ry="26" fill="#8a5a2b"/><ellipse cx="1546" cy="690" rx="10" ry="26" fill="#8a5a2b"/>';
+    } else if (kind === "ice") {
+      s += '<path d="M0 470L170 250L300 380L430 210L620 470Z" fill="#fff"/><path d="M170 250L230 330L190 470H0Z" fill="#dcefff"/><path d="M430 210L500 300L470 470H380Z" fill="#dcefff"/><path d="M980 470L1180 230L1360 470Z" fill="#fff"/><path d="M1180 230L1240 320L1210 470H1100Z" fill="#dcefff"/><path d="M0 470C400 430 1200 430 1600 470V900H0Z" fill="#eef8ff"/>';
+      for (let i = 0; i < 10; i++) s += '<ellipse cx="'.concat((i * 173 + 60) % 1600, '" cy="').concat(560 + i * 97 % 320, '" rx="').concat(70 + i % 3 * 30, '" ry="12" fill="#d5ebfa"/>');
+    } else if (kind === "beach") {
+      s += '<rect x="0" y="300" width="1600" height="90" fill="#4fb6e8"/><path d="M0 380q100-20 200 0t200 0 200 0 200 0 200 0 200 0 200 0 200 0V420H0Z" fill="#fff" opacity=".8"/><path d="M0 400C400 380 1200 380 1600 400V900H0Z" fill="#f3d9a4"/>';
+      for (let i = 0; i < 26; i++) s += '<circle cx="'.concat((i * 211 + 40) % 1600, '" cy="').concat(450 + i * 89 % 430, '" r="').concat(3 + i % 3, '" fill="#e2c084"/>');
+      s += '<path d="M1450 860q20-30 40 0z" fill="#ff8fab"/><path d="M120 840q14-24 28 0z" fill="#ffd23f"/>';
+    } else {
+      s += '<path d="M0 430C260 330 520 380 760 410S1240 330 1600 400V900H0Z" fill="#b9e68f"/>';
+      if (kind === "zoo") s += acacia(980, 470, 0.9) + acacia(200, 450, 0.7) + gate(1240, 270, 0.9);
+      if (kind === "meadow" || kind === "hippo") s += acacia(1300, 460, 0.8) + acacia(520, 440, 0.6);
+      s += '<path d="M0 520C380 450 760 520 1100 490S1450 470 1600 500V900H0Z" fill="url(#gGrass)"/>';
+      if (kind === "jungle") s += bgFence(470) + palm(210) + '<ellipse cx="430" cy="810" rx="340" ry="60" fill="#c9a26b" opacity=".5"/>';
+      s += tufts(kind.length * 7 + 3, 540, 890, 46, "#4fa83a") + flowers(kind.length * 11 + 5, 560, 880, kind === "jungle" ? 8 : 14);
+      if (kind === "hippo") s += '<ellipse cx="360" cy="760" rx="440" ry="200" fill="#5c8f36"/><ellipse cx="360" cy="760" rx="420" ry="184" fill="url(#gWater)"/><ellipse cx="560" cy="660" rx="90" ry="10" fill="none" stroke="#fff" stroke-width="5" opacity=".4"/>';
+    }
+    const k = ++sceneN;
+    return (s + "</svg>").replace(/\b(gSky|gWater|gGrass)\b/g, "$1_" + k);
+  }
+  function place(o, x, y) {
+    o.style.left = x + "%";
+    o.style.top = y + "%";
+    o._x = x;
+    o._y = y;
+  }
+  function centerOn(o, w, h) {
+    o.style.marginLeft = "calc(var(--u)*".concat(-w / 2, ")");
+    o.style.marginTop = "calc(var(--u)*".concat(-h / 2, ")");
+  }
+  function setH(o, h) {
+    o.style.height = "calc(var(--u)*".concat(h, ")");
+    o.style.marginTop = "calc(var(--u)*".concat(-h / 2, ")");
+  }
+  function obj(cls, svg, x, y, w) {
+    const o = el("div", "obj " + cls, svg || "");
+    if (w) {
+      o.style.width = "calc(var(--u)*".concat(w, ")");
+      const vb = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg || "");
+      centerOn(o, w, vb ? w * vb[2] / vb[1] : w);
+    }
+    place(o, x, y);
+    $("#layer").append(o);
+    return o;
+  }
+  function glyph(o, id) {
+    const g = el("span", "glyph");
+    g.textContent = id;
+    g.style.setProperty("--k", id.length === 1 ? 1 : id.length === 2 ? 0.74 : 0.56);
+    o.append(g);
+    o.dataset.id = id;
+    return g;
+  }
+  function setScene(kind) {
+    const lay = $("#layer");
+    lay.onpointerdown = null;
+    lay.innerHTML = scene(kind);
+    return lay;
+  }
+  const popIn = (o, delay = 0) => o.animate([{ transform: "scale(0)" }, { transform: "scale(1.15)", offset: 0.7 }, { transform: "scale(1)" }], { duration: 420, delay, easing: "ease-out", fill: "backwards" });
+  const wobble = (o) => o.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(-12deg)" }, { transform: "rotate(10deg)" }, { transform: "rotate(-6deg)" }, { transform: "rotate(0deg)" }], { duration: 500 });
+  function poof(o) {
+    o.onpointerdown = null;
+    o.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(.2)", opacity: 0 }], { duration: 350, fill: "forwards" });
+    setTimeout(() => o.remove(), 380);
+  }
+  function flyTo(o, x, y, dur = 650, lift = 12) {
+    var _a2, _b2;
+    const x0 = (_a2 = o._x) != null ? _a2 : x, y0 = (_b2 = o._y) != null ? _b2 : y, fr = [];
+    for (let i = 0; i <= 12; i++) {
+      const t = i / 12;
+      fr.push({ left: x0 + (x - x0) * t + "%", top: y0 + (y - y0) * t - lift * 4 * t * (1 - t) + "%" });
+    }
+    const a = o.animate(fr, { duration: dur, easing: "ease-in-out" });
+    place(o, x, y);
+    return a;
+  }
+  function slide(o, x, y, dur = 600) {
+    const a = o.animate([{ left: o._x + "%", top: o._y + "%" }, { left: x + "%", top: y + "%" }], { duration: dur, easing: "ease-in-out" });
+    place(o, x, y);
+    return a;
+  }
+  function confetti(n = 60) {
+    const st = $("#stage"), cols = ["#ffd23f", "#e2543a", "#4dabf7", "#69db7c", "#b197fc", "#ff8fab"];
+    for (let i = 0; i < n; i++) {
+      const c = el("i", "conf");
+      c.style.left = rnd(10, 90) + "%";
+      c.style.top = "-4%";
+      c.style.background = pick(cols);
+      st.append(c);
+      c.animate([{ transform: "translate(0vw,0vh) rotate(0deg)" }, { transform: "translate(".concat(rnd(-15, 15), "vw,").concat(rnd(95, 115), "vh) rotate(").concat(rnd(-720, 720), "deg)") }], { duration: rnd(1500, 2600), delay: rnd(0, 300), easing: "cubic-bezier(.2,.6,.4,1)" }).finished.then(() => c.remove(), () => c.remove());
+    }
+  }
+  function hearts(x, y) {
+    for (let i = 0; i < 5; i++) {
+      const h = el("div", "heart", "💛");
+      h.style.left = x + rnd(-6, 6) + "%";
+      h.style.top = y + rnd(-4, 4) + "%";
+      h.style.animationDelay = i * 120 + "ms";
+      $("#layer").append(h);
+      setTimeout(() => h.remove(), 2400);
+    }
+  }
+  async function celebrate(text) {
+    sfx.win();
+    confetti();
+    const b = el("div", "banner");
+    b.textContent = pick(["Great job!", "Hooray!", "You did it!", "Amazing!"]);
+    $("#layer").append(b);
+    await talk(text, 4e3);
     await wait(500);
   }
-  got.forEach(poof); sfx.pop();
-  const babies = [0, 1, 2].map(i => { const c = obj('baby', SVG.baby, 46 + i * 4, 86, 6); c.style.cssText += ';z-index:6;cursor:default'; popIn(c, i * 150); return c; });
-  await wait(500);
-  babies.forEach((c, i) => slide(c, 38 + i * 12, 44, 1800 + i * 200));
-  await celebrate('The eggs hatched! Off to the sea, baby turtles!');
-}
-
-const GAMES = { frog: gameFrog, penguins: gamePenguins, monkey: gameMonkey, hippo: gameHippo, turtle: gameTurtle };
-
-/* ---------------- New sound introduction ---------------- */
-async function introSound(id) {
-  setScene('zoo');
-  const T = byId[id];
-  const card = obj('card', '', 50, 48, 26); card.style.height = 'calc(var(--u)*26)'; glyph(card, id);
-  const pic = el('div', 'pic'); pic.textContent = T.pic; card.append(pic); popIn(card);
-  const zoe = obj('keeper', SVG.keeper, 18, 68, 10); zoe.style.cursor = 'default';
-  const b = el('div', 'banner'); b.textContent = 'New sound!'; b.style.top = '13%'; $('#layer').append(b);
-  sfx.win();
-  await talk(`New sound! This letter says ${snd(T)}. ${snd(T)}, ${like(T)}!`, 7000);
-  const tapTxt = `Tap the letter and say ${snd(T)}!`;
-  ask(tapTxt);
-  await new Promise(resolve => {
-    let taps = 0, next = null;
-    const showNext = () => { if (next || !live()) return; next = obj('go', SVG.arrow, 82, 72, 10); popIn(next); next.onpointerdown = e => { e.stopPropagation(); resolve(); }; };
-    card.onpointerdown = () => { taps++; card.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12) rotate(-4deg)' }, { transform: 'scale(1)' }], { duration: 400 }); Voice.say(`${snd(T)}!`); sfx.pop(); if (taps === 2) showNext(); };
-    setTimeout(showNext, 9000);
-  });
-  chk();
-}
-
-/* ---------------- Lesson flow ---------------- */
-let screenName = 'home';
-function showScreen(name) {
-  screenName = name;
-  $('#home').hidden = name !== 'home'; $('#game').hidden = name !== 'game';
-  $('#homeBtn').hidden = name !== 'game'; $('#gear').hidden = name !== 'home'; $('#dots').hidden = name !== 'game';
-  $('#cap').hidden = true;
-}
-function renderDots() { $('#dots').innerHTML = L.games.map((_, i) => `<i class="dot${i < L.done ? ' on' : ''}"></i>`).join(''); }
-function chooseGames(k) { const g = shuffle(Object.keys(GAMES)); if (g[0] === P.lastGame) g.push(g.shift()); return g.slice(0, Math.max(1, Math.min(5, k))); }
-async function runLesson() {
-  const run = ++RUN;
-  L = planLesson(); L.run = run; L.games = chooseGames(P.settings.games); L.done = 0;
-  showScreen('game'); renderDots();
-  try {
-    for (const id of L.newOnes) await introSound(id);
-    for (const g of L.games) {
-      try { await GAMES[g](); } catch (e) { if (e === ABORT) throw e; console.error(e); }
-      L.done++; renderDots(); P.lastGame = g;
+  const praise = (T) => Voice.say("".concat(pick(PRAISE), " ").concat(snd(T), "!"));
+  function choose(items, target, askText, onWrong) {
+    const T = byId[target];
+    return new Promise((resolve) => {
+      let misses = 0, idles = 0, done = false, t;
+      const hint = () => items.forEach((i) => i.classList.toggle("hint", i.dataset.id === target));
+      const arm = () => {
+        clearTimeout(t);
+        t = setTimeout(() => {
+          if (!live() || done) return;
+          if (!idleOK()) return arm();
+          idles++;
+          ask(askText);
+          if (idles >= 2) hint();
+          arm();
+        }, 9e3);
+      };
+      arm();
+      items.forEach((it) => {
+        it.onpointerdown = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (done || !live()) return;
+          arm();
+          const id = it.dataset.id;
+          if (id === target) {
+            done = true;
+            clearTimeout(t);
+            record(target, misses === 0);
+            items.forEach((i) => {
+              i.onpointerdown = null;
+              i.classList.remove("hint");
+            });
+            sfx.good();
+            resolve(it);
+          } else {
+            misses++;
+            sfx.bad();
+            wobble(it);
+            onWrong == null ? void 0 : onWrong(it);
+            Voice.say("That one says ".concat(snd(byId[id]), ". Find ").concat(snd(T), "!"));
+            if (misses >= 2) hint();
+          }
+        };
+      });
+    });
+  }
+  async function gameFrog() {
+    setScene("pond");
+    const n = P.settings.perGame;
+    let base = obj("log", SVG.log, 50, 90, 24);
+    const frog = obj("frog", SVG.frog, 50, 82, 12);
+    frog.style.zIndex = 6;
+    await talk("Help Froggy hop across the pond!", 3500);
+    for (let r = 0; r < n; r++) {
+      const target = pickTarget(), T = byId[target], ids = optionsFor(target);
+      const xs = spread(ids.length, ids.length === 2 ? 30 : 16, ids.length === 2 ? 70 : 84);
+      const pads = ids.map((id, i) => {
+        const p = obj("pad", SVG.pad, xs[i], 42, 15);
+        glyph(p, id);
+        popIn(p, i * 90);
+        return p;
+      });
+      const q = "Hop to ".concat(snd(T), "!");
+      ask(r === 0 ? "Hop to ".concat(snd(T), ", ").concat(like(T), "!") : q, q);
+      const pad = await choose(pads, target, q);
+      chk();
+      praise(T);
+      frog.classList.add("leap");
+      await anim(flyTo(frog, pad._x, pad._y - 6, 700, 16));
+      frog.classList.remove("leap");
+      sfx.splash();
+      pads.filter((p) => p !== pad).forEach(poof);
+      await wait(420);
+      const old = base;
+      slide(old, old._x, old._y + 40, 700);
+      setTimeout(() => old.remove(), 720);
+      slide(frog, 50, 82, 700);
+      await anim(slide(pad, 50, 90, 700));
+      base = pad;
     }
-    await reward();
-  } catch (e) { if (e !== ABORT) console.error(e); }
-}
-async function reward() {
-  applyLesson();
-  const idx = P.lessons % ANIMALS.length; P.stickers.push(idx); P.lessons++; save();
-  setScene('zoo');
-  const [em, name] = ANIMALS[idx];
-  const card = obj('prize', `<span class="em">${em}</span>`, 50, 50, 24); card.style.height = 'calc(var(--u)*24)'; card.style.cursor = 'default'; popIn(card);
-  const b = el('div', 'banner'); b.textContent = 'Lesson done!'; b.style.top = '16%'; $('#layer').append(b);
-  confetti(90); sfx.win();
-  await talk(`You did it! ⟦z:${name}⟧`, 5500);
-  const go = obj('go', SVG.arrow, 82, 72, 10); popIn(go);
-  await new Promise(r => { go.onpointerdown = r; setTimeout(r, 20000); });
-  chk();
-  L = null; RUN++; renderHome();
-}
-function exitLesson() {
-  if (!L) return renderHome();
-  applyLesson(); RUN++; L = null; Voice.stop(); save(); renderHome();
-}
-function startLesson() { ac(); Voice.say("Let's play!"); runLesson(); }
-
-/* ---------------- Home ---------------- */
-function renderHome() {
-  showScreen('home');
-  const h = $('#home'); h.innerHTML = scene('zoo');
-  const ids = introduced(), known = ids.filter(id => isKnown(S(id))).length;
-  const t = el('div', 'title'); t.innerHTML = '<h1>Zoo Phonics</h1><p></p>';
-  t.querySelector('p').textContent = P.lessons ? `${known} of ${ids.length} sounds known · ${P.lessons} lesson${P.lessons === 1 ? '' : 's'} done` : 'Tap Play to meet your first sounds';
-  h.append(t);
-  const start = Math.max(0, P.lessons - 2), xs = [10, 25, 40, 55, 70, 85], ys = [76, 67, 76, 67, 76, 67];
-  const path = `<svg class="bg" viewBox="0 0 100 56.25" preserveAspectRatio="none" style="z-index:2;pointer-events:none"><polyline points="${xs.map((x, i) => `${x},${ys[i] * .5625}`).join(' ')}" fill="none" stroke="#fff" stroke-width="1.1" stroke-dasharray="1.6 1.4" stroke-linecap="round" opacity=".9"/></svg>`;
-  h.insertAdjacentHTML('beforeend', path);
-  xs.forEach((x, i) => {
-    const k = start + i, n = el('div', 'node ' + (k < P.lessons ? 'done' : k === P.lessons ? 'cur' : 'future'));
-    n.style.left = x + '%'; n.style.top = ys[i] + '%';
-    if (k < P.lessons) n.innerHTML = SVG.star; else if (k === P.lessons) { n.innerHTML = SVG.play; n.onpointerdown = e => { e.preventDefault(); startLesson(); }; } else n.textContent = k + 1;
-    h.append(n);
-    if (k === P.lessons) { const p = el('div', 'obj keeper', SVG.keeper); p.style.width = 'calc(var(--u)*7.5)'; p.style.left = x + '%'; p.style.top = (ys[i] - 20) + '%'; p.style.zIndex = 5; p.style.animation = 'bob 1.6s ease-in-out infinite'; p.onpointerdown = e => { e.preventDefault(); startLesson(); }; h.append(p); }
-  });
-  P.stickers.slice(-13).forEach((idx, i) => { const s = el('div', 'stk'); s.textContent = ANIMALS[idx][0]; s.style.left = (5 + i * 5) + '%'; s.style.top = (49 + (i % 2) * 3.5) + '%'; s.style.animationDelay = (i * 180) + 'ms'; h.append(s); });
-  h.insertAdjacentHTML('beforeend', `<svg class="bg" viewBox="0 0 1600 900" preserveAspectRatio="none" style="z-index:3;pointer-events:none">${bgFence(758)}</svg>`);
-  const shown = ids.slice(-14);
-  shown.forEach((id, i) => {
-    const s = el('div', 'fsign' + (isKnown(S(id)) ? ' known' : '') + (id.length > 1 ? ' l' + id.length : '')); s.textContent = id;
-    s.style.left = (6 + i * 6.4) + '%'; s.style.top = '89%';
-    s.onpointerdown = e => { e.preventDefault(); const T = byId[id]; s.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: 300 }); Voice.say(`${snd(T)}, ${like(T)}!`); };
-    h.append(s);
-  });
-  if (ids.length > shown.length) { const m = el('div', 'fmore'); m.textContent = `+${ids.length - shown.length}`; m.style.left = (6 + shown.length * 6.4) + '%'; m.style.top = '89%'; h.append(m); }
-  lastPrompt = P.lessons ? 'Tap Play for your next lesson!' : 'Tap Play to start!';
-}
-
-/* ---------------- Grown-ups panel ---------------- */
-function holdButton(btn, ms, fn) {
-  let t, raf, t0;
-  const cancel = () => { clearTimeout(t); cancelAnimationFrame(raf); btn.style.setProperty('--p', '0'); };
-  btn.onpointerdown = e => { e.preventDefault(); t0 = performance.now(); const tick = () => { btn.style.setProperty('--p', String(Math.min(1, (performance.now() - t0) / ms))); raf = requestAnimationFrame(tick); }; tick(); t = setTimeout(() => { cancel(); fn(); }, ms); };
-  btn.onpointerup = btn.onpointerleave = btn.onpointercancel = cancel;
-}
-function ago(ts) { const d = ts - Date.now(); if (d <= 0) return 'now'; const h = d / 3600e3; return h < 1 ? `in ${Math.ceil(d / 60e3)} min` : h < 48 ? `in ${Math.round(h)} h` : `in ${Math.round(h / 24)} days`; }
-function status(s) { if (!s.intro) return ['lock', 'Not yet']; if (isKnown(s)) return ['known', 'Knows it']; if (s.m < .5) return ['prac', 'Practising']; return ['near', 'Nearly']; }
-function openParent() {
-  Voice.stop();
-  const pn = $('#parent'); pn.hidden = false;
-  const ids = introduced(), known = ids.filter(id => isKnown(S(id))).length, nx = nextLocked();
-  const voiceOpts = [['airy', 'Claude voice: Airy'], ['buttery', 'Claude voice: Buttery'], ['rounded', 'Claude voice: Rounded'], ['glassy', 'Claude voice: Glassy']];
-  const rows = CURRICULUM.map(c => { const s = S(c.id), [cls, lab] = status(s);
-    return `<tr><td class="g">${c.id}</td><td>${c.pic} ${c.word}</td><td><span class="chip ${cls}">${lab}</span></td><td><div class="bar"><i style="width:${Math.round(s.m * 100)}%"></i></div></td><td>${s.ok}/${s.n}</td><td>${s.intro ? s.box : '–'}</td><td>${s.intro && s.n ? ago(s.due) : '–'}</td><td><button class="btn sm" data-hear="${c.id}">Hear</button> ${isKnown(s) ? '' : `<button class="btn sm" data-know="${c.id}">She knows it</button>`}</td></tr>`; }).join('');
-  pn.innerHTML = `<div class="pp" role="dialog" aria-label="Grown-ups">
-    <header><h2>Grown-ups</h2><button class="btn primary" id="ppDone">Back to the zoo</button></header>
-    <p class="sum">${P.lessons} lessons played · ${ids.length} sounds introduced · ${known} known. ${nx ? `Next new sound: <b>${nx.id}</b> (${nx.word}).` : ids.length < CURRICULUM.length ? 'Two-letter sounds unlock once all 26 single letters are known.' : 'Every sound is unlocked.'}</p>
-    <h3>Settings</h3>
-    <div class="sets">
-      <label for="setVoice">Voice<select id="setVoice"><option value="natasha">Our recorded voice (built in)</option><option value="device">This device's voice</option>${Voice.tts ? voiceOpts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('') : ''}</select></label>
-      <label for="setDev">Device voice<select id="setDev"><option value="">Best Australian female (auto)</option></select></label>
-      <label for="setRate">Speaking speed<input id="setRate" type="range" min="0.7" max="1.1" step="0.05"></label>
-      <label for="setPer">Questions per game<select id="setPer">${[3, 4, 5, 6].map(v => `<option>${v}</option>`).join('')}</select></label>
-      <label for="setGames">Games per lesson<select id="setGames">${[2, 3, 4, 5].map(v => `<option>${v}</option>`).join('')}</select></label>
-    </div>
-    <p><button class="btn sm" id="testVoice">Test the voice</button> <span id="voiceNote" class="how"></span></p>
-    <h3>Her sounds</h3>
-    <div class="tbl"><table><thead><tr><th>Sound</th><th>Keyword</th><th>Status</th><th>Mastery</th><th>Right first time</th><th>Level</th><th>Next review</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
-    <h3>How it decides what to teach</h3>
-    <p class="how">Every answer updates a mastery score for that sound; only the first tap of each question counts. Each lesson focuses on the three sounds that most need work (new, shaky or due for review) and mixes in sounds she already knows. Sounds she gets right climb levels and come back less often: 5 minutes, 4 hours, 1 day, 3 days, then a week. A new sound arrives only when every sound so far has been tried at least 6 times and no more than one is still shaky. Two-letter sounds (sh, ch, ee…) wait until all 26 single letters are known. Progress is saved on this device${cloudRef ? ' and to your Claude account, so it follows you between devices' : ''}.</p>
-    <h3>Start again</h3>
-    <p><button class="btn danger" id="reset">Erase all progress</button></p>
-  </div>`;
-  const sv = $('#setVoice'); sv.value = P.settings.voice; if (!sv.value) sv.value = 'natasha';
-  sv.onchange = () => { P.settings.voice = sv.value; save(); };
-  const sd = $('#setDev');
-  Voice.englishVoices().forEach(v => { const o = document.createElement('option'); o.value = v.name; o.textContent = `${v.name} (${v.lang})`; sd.append(o); });
-  sd.value = P.settings.devVoice || ''; if (sd.value !== (P.settings.devVoice || '')) sd.value = '';
-  const note = () => { const d = Voice.dev; $('#voiceNote').textContent = !d ? 'No English voice found on this device.' : /en[-_]AU/i.test(d.lang) ? `Using ${d.name}.` : `Using ${d.name}. No Australian voice on this device: on Windows open this in Microsoft Edge (Natasha); on iPad add Settings › Accessibility › Spoken Content › Voices › English › Karen (Enhanced).`; };
-  note();
-  sd.onchange = () => { P.settings.devVoice = sd.value; Voice.pickDevice(); save(); note(); };
-  const sr = $('#setRate'); sr.value = P.settings.rate; sr.onchange = () => { P.settings.rate = +sr.value; save(); };
-  const sp = $('#setPer'); sp.value = String(P.settings.perGame); sp.onchange = () => { P.settings.perGame = +sp.value; save(); };
-  const sg = $('#setGames'); sg.value = String(P.settings.games); sg.onchange = () => { P.settings.games = +sg.value; save(); };
-  $('#testVoice').onclick = () => Voice.say(`Hop to ${snd(byId.s)}, ${like(byId.s)}`);
-  $('#ppDone').onclick = () => { pn.hidden = true; renderHome(); };
-  pn.querySelectorAll('[data-hear]').forEach(b => { b.onclick = () => { const T = byId[b.dataset.hear]; Voice.say(`${snd(T)}, ${like(T)}`); }; });
-  pn.querySelectorAll('[data-know]').forEach(b => { b.onclick = () => { const s = S(b.dataset.know); s.intro = true; s.m = Math.max(s.m, .9); s.n = Math.max(s.n, 8); s.ok = Math.max(s.ok, 7); s.box = Math.max(s.box, 3); s.due = Date.now() + INTERVALS[3]; save(); openParent(); }; });
-  const rs = $('#reset'); let armT;
-  rs.onclick = () => {
-    if (!rs.classList.contains('armed')) { rs.classList.add('armed'); rs.textContent = 'Tap again to erase everything'; armT = setTimeout(() => { rs.classList.remove('armed'); rs.textContent = 'Erase all progress'; }, 4000); return; }
-    clearTimeout(armT); const keep = P.settings; P = DEFAULT(); P.settings = keep; save(); openParent();
-  };
-}
-
-/* ---------------- Boot ---------------- */
-// The stage sizes itself in CSS (a home-screen launch on iPad can report a 0×0 window at first); this only shows the portrait hint.
-function fit() {
-  const w = innerWidth, h = innerHeight;
-  $('#turn').hidden = !(w > 0 && h > w * 1.05);
-}
-function start(data) {
-  P = data && data.P ? normalize(data.P) : loadLocal();
-  fit(); addEventListener('resize', fit); addEventListener('orientationchange', fit);
-  Voice.init();
-  holdButton($('#gear'), 1200, openParent);
-  holdButton($('#homeBtn'), 1000, exitLesson);
-  $('#sayBtn').onpointerdown = e => { e.preventDefault(); if ($('#sayBtn').classList.contains('stop') && Voice.speaking()) Voice.stop(); else Voice.say(lastPrompt); };
-  renderHome();
-  cloudInit();
-  window.claude?.hot?.snapshot?.(() => ({ P: JSON.parse(JSON.stringify(P)) }));
-}
-window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+    const goal = obj("pad", SVG.goalPad, 50, 40, 17);
+    popIn(goal);
+    await wait(450);
+    frog.classList.add("leap");
+    await anim(flyTo(frog, 50, 36, 700, 16));
+    frog.classList.remove("leap");
+    sfx.splash();
+    await celebrate("Froggy made it across the pond!");
+  }
+  async function gamePenguins() {
+    const lay = setScene("ice");
+    const a = pickTarget(), b = distractors(a, 1)[0] || "t";
+    const leftA = Math.random() < 0.5;
+    const pools = [[a, leftA ? 16 : 84], [b, leftA ? 84 : 16]].map(([id, x]) => {
+      const p = obj("pool", SVG.pool, x, 72, 28);
+      p.dataset.id = id;
+      const s = obj("sign", SVG.sign, x, 44, 10);
+      glyph(s, id);
+      p._sign = s;
+      s._pool = p;
+      return p;
+    });
+    const n = P.settings.perGame, na = Math.max(1, Math.ceil(n * 0.6));
+    const ids = shuffle([...Array(na).fill(a), ...Array(Math.max(1, n - na)).fill(b)]);
+    const spots = shuffle([[36, 56], [64, 56], [33, 76], [67, 76], [43, 89], [57, 89], [50, 48]]);
+    const pens = ids.map((id, i) => {
+      const d = obj("peng", SVG.peng, spots[i][0], spots[i][1], 8);
+      glyph(d, id);
+      d._home = spots[i];
+      d._miss = 0;
+      d.style.zIndex = Math.round(spots[i][1]);
+      popIn(d, i * 120);
+      return d;
+    });
+    const keeper = obj("keeper", SVG.keeper, 50, 66, 8);
+    let px = 50, py = 66, tx = 50, ty = 66, goal = null, carry = null, face = 1, placed = 0, lastT = performance.now();
+    const intro = "Help Zoe take each penguin to the pool with the same letter!";
+    await talk(intro + " Tap a penguin.", 6e3);
+    lastPrompt = intro + " Tap a penguin.";
+    await new Promise((resolve) => {
+      let idleT;
+      const arm = () => {
+        clearTimeout(idleT);
+        idleT = setTimeout(() => {
+          if (!live()) return;
+          if (!idleOK()) return arm();
+          Voice.say(carry ? "This penguin says ".concat(snd(byId[carry.dataset.id]), ". Which pool?") : "Tap a penguin!");
+          arm();
+        }, 1e4);
+      };
+      arm();
+      const arrive = (g) => {
+        if (g.type === "peng") {
+          if (g.o._in) return;
+          if (carry && carry !== g.o) carry.classList.remove("carried", "walk");
+          carry = g.o;
+          carry.classList.add("carried");
+          sfx.pop();
+          const D = byId[carry.dataset.id];
+          const t = "This penguin says ".concat(snd(D), ". Which pool?");
+          lastPrompt = t;
+          Voice.say(t);
+        } else {
+          if (!carry) {
+            Voice.say("Tap a penguin first!");
+            return;
+          }
+          const d = carry, D = byId[d.dataset.id], pool = g.o;
+          carry = null;
+          d.classList.remove("carried", "walk");
+          if (pool.dataset.id === d.dataset.id) {
+            d._in = true;
+            record(D.id, d._miss === 0, 0.5);
+            sfx.good();
+            d.classList.add("swim");
+            d.style.zIndex = 4;
+            flyTo(d, pool._x + rnd(-7, 7), pool._y + rnd(-4, 0), 600, 12);
+            setTimeout(sfx.splash, 560);
+            pools.forEach((p) => p._sign.classList.remove("hint"));
+            Voice.say("Splash! ".concat(pick(PRAISE), " ").concat(snd(D), "!"));
+            if (++placed === pens.length) {
+              clearTimeout(idleT);
+              lay.onpointerdown = null;
+              setTimeout(resolve, 1100);
+            } else lastPrompt = "Tap another penguin!";
+          } else {
+            d._miss++;
+            sfx.bad();
+            flyTo(d, d._home[0], d._home[1], 600, 10);
+            Voice.say("Oops! This penguin says ".concat(snd(D), ". Find the ").concat(snd(D), " pool!"));
+            if (d._miss >= 2) pools.forEach((p) => p._sign.classList.toggle("hint", p.dataset.id === D.id));
+          }
+        }
+      };
+      lay.onpointerdown = (e) => {
+        var _a2;
+        if (!live()) return;
+        arm();
+        const r = lay.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
+        const pg = e.target.closest(".peng"), pl = e.target.closest(".pool") || ((_a2 = e.target.closest(".sign")) == null ? void 0 : _a2._pool);
+        if (pg && !pg._in) {
+          goal = { type: "peng", o: pg };
+          tx = pg._x + (pg._x > px ? -6 : 6);
+          ty = pg._y - 3;
+        } else if (pl) {
+          goal = { type: "pool", o: pl };
+          tx = pl._x < 50 ? pl._x + 15 : pl._x - 15;
+          ty = pl._y - 6;
+        } else {
+          goal = null;
+          tx = Math.min(92, Math.max(8, x));
+          ty = Math.min(86, Math.max(42, y));
+        }
+      };
+      const step = (now) => {
+        if (!live()) {
+          clearTimeout(idleT);
+          return;
+        }
+        const dt = Math.min(50, now - lastT) / 1e3;
+        lastT = now;
+        const dx = tx - px, dyp = (ty - py) * 0.5625, dist = Math.hypot(dx, dyp);
+        if (dist > 0.4) {
+          const k = Math.min(1, 30 * dt / dist);
+          px += dx * k;
+          py += (ty - py) * k;
+          if (Math.abs(dx) > 0.3) face = dx > 0 ? 1 : -1;
+          keeper.classList.add("walk");
+          carry == null ? void 0 : carry.classList.add("walk");
+        } else {
+          keeper.classList.remove("walk");
+          carry == null ? void 0 : carry.classList.remove("walk");
+          if (goal) {
+            const g = goal;
+            goal = null;
+            arrive(g);
+          }
+        }
+        place(keeper, px, py);
+        keeper.style.zIndex = Math.round(py) + 6;
+        keeper.style.setProperty("--face", face);
+        if (carry) {
+          const cx = px - 7 * face, cy = py + 3;
+          place(carry, carry._x + (cx - carry._x) * 0.14, carry._y + (cy - carry._y) * 0.14);
+          carry.style.zIndex = Math.round(py) + 5;
+          carry.style.setProperty("--face", face);
+        }
+        if (placed < pens.length || goal) requestAnimationFrame(step);
+        else keeper.classList.remove("walk");
+      };
+      requestAnimationFrame(step);
+    });
+    chk();
+    await celebrate("All the penguins are swimming!");
+  }
+  async function gameMonkey() {
+    setScene("jungle");
+    const n = P.settings.perGame, bh = Math.min(15, 62 / n), bw = bh * 0.5625, TX = 31, G = 86;
+    const cols = ["#ff6b6b", "#ffd23f", "#4dabf7", "#69db7c", "#b197fc", "#ffa94d"];
+    const bananas = obj("bananas", SVG.bananas, 14, 34, 8);
+    bananas.style.cssText += ";z-index:4;cursor:default";
+    const monkey = obj("monkey", SVG.monkey, 46, 79, 9);
+    monkey.style.cssText += ";z-index:30;cursor:default";
+    obj("plank", SVG.plank, TX, G + 2, bw * 2.4).style.cursor = "default";
+    obj("plank", SVG.plank, 72, 70 + bh / 2 + 2, 40).style.cursor = "default";
+    await talk("Momo the monkey wants the bananas! Let's build a tower.", 5e3);
+    let h = 0;
+    for (let r = 0; r < n; r++) {
+      const target = pickTarget(), T = byId[target], ids = optionsFor(target), xs = spread(ids.length, 58, 86);
+      const blocks = ids.map((id, i) => {
+        const b2 = obj("block", "", xs[i], 70, bw);
+        setH(b2, bw);
+        b2.style.setProperty("--c", cols[(r * 2 + i) % 6]);
+        b2.style.setProperty("--bs", "calc(var(--u)*".concat(bw, ")"));
+        glyph(b2, id);
+        popIn(b2, i * 90);
+        return b2;
+      });
+      const q = "Find ".concat(snd(T), " and stack it!");
+      ask(r === 0 ? "Find ".concat(snd(T), ", ").concat(like(T), ", and stack it!") : q, q);
+      const b = await choose(blocks, target, q);
+      chk();
+      praise(T);
+      blocks.filter((x) => x !== b).forEach(poof);
+      b.style.zIndex = 10 + h;
+      b.style.cursor = "default";
+      await anim(flyTo(b, TX, G - bh / 2 - h * bh, 650, 18));
+      b.animate([{ transform: "scale(1.15,.82)" }, { transform: "scale(1,1)" }], { duration: 260 });
+      sfx.pop();
+      h++;
+      await wait(250);
+    }
+    const top = G - h * bh;
+    monkey.style.setProperty("--face", -1);
+    await anim(flyTo(monkey, TX, top - 8.5, 800, 18));
+    await wait(300);
+    await anim(flyTo(monkey, 17, 42, 700, 12));
+    poof(bananas);
+    sfx.crunch();
+    hearts(17, 30);
+    await celebrate("Momo got the bananas! Yum!");
+  }
+  async function gameHippo() {
+    setScene("hippo");
+    const hippo = obj("hippo", SVG.hippo, 22, 56, 26);
+    obj("water", SVG.water, 22, 82, 48).style.cssText += ";z-index:5;cursor:default";
+    const mouth = [22, 65];
+    const shake = () => hippo.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(-6deg)" }, { transform: "rotate(6deg)" }, { transform: "rotate(-4deg)" }, { transform: "rotate(0deg)" }], { duration: 600 });
+    await talk("Hugo the hippo is very hungry!", 3500);
+    const n = P.settings.perGame;
+    for (let r = 0; r < n; r++) {
+      const target = pickTarget(), T = byId[target], ids = optionsFor(target), xs = spread(ids.length, 56, 88);
+      const apples = ids.map((id, i) => {
+        const a2 = obj("apple", SVG.apple, xs[i], 74 + rnd(-3, 3), 9);
+        glyph(a2, id);
+        popIn(a2, i * 90);
+        return a2;
+      });
+      const q = "Feed Hugo the ".concat(snd(T), " apple!");
+      ask(r === 0 ? "Feed Hugo the ".concat(snd(T), " apple. ").concat(snd(T), ", ").concat(like(T), "!") : q, q);
+      const a = await choose(apples, target, q, shake);
+      chk();
+      praise(T);
+      apples.filter((x) => x !== a).forEach(poof);
+      a.style.zIndex = 8;
+      hippo.classList.add("open");
+      await anim(flyTo(a, mouth[0], mouth[1], 650, 20));
+      a.animate([{ transform: "scale(1)" }, { transform: "scale(0)" }], { duration: 180, fill: "forwards" });
+      hippo.classList.remove("open");
+      hippo.classList.add("chomp");
+      sfx.crunch();
+      await wait(800);
+      hippo.classList.remove("chomp");
+      a.remove();
+    }
+    hippo.animate([{ transform: "translateY(0)" }, { transform: "translateY(-6%)" }, { transform: "translateY(0)" }, { transform: "translateY(-6%)" }, { transform: "translateY(0)" }], { duration: 900 });
+    hearts(22, 36);
+    await celebrate("Yum yum! Hugo is full!");
+  }
+  async function gameTurtle() {
+    setScene("beach");
+    obj("turtle", SVG.turtle, 15, 52, 22).style.cursor = "default";
+    const nest = obj("nest", SVG.basket, 50, 88, 20);
+    nest.style.cssText += ";z-index:2;cursor:default";
+    await talk("Mama turtle needs help finding her eggs!", 4e3);
+    const hunts = Math.max(1, Math.round(P.settings.perGame / 2)), got = [];
+    for (let h = 0; h < hunts; h++) {
+      const target = pickTarget(), T = byId[target], k = S(target).n < 4 ? 2 : 3, others = distractors(target, 2);
+      const ids = shuffle([...Array(k).fill(target), ...Array.from({ length: 6 - k }, (_, i) => others[i % others.length])]);
+      const spots = shuffle([[36, 50], [58, 48], [80, 52], [34, 70], [57, 68], [80, 72]]);
+      const eggs = ids.map((id, i) => {
+        const e = obj("egg", SVG.egg, spots[i][0] + rnd(-2, 2), spots[i][1] + rnd(-2, 2), 7);
+        glyph(e, id);
+        popIn(e, i * 80);
+        return e;
+      });
+      const q = "Find all the eggs that say ".concat(snd(T), "!");
+      ask(h === 0 ? "".concat(q, " ").concat(like(T)) : q, q);
+      await new Promise((res) => {
+        let found = 0, miss = 0, totalMiss = 0, idles = 0, t;
+        const hint = () => eggs.forEach((e) => e.classList.toggle("hint", e.dataset.id === target && !e._got));
+        const arm = () => {
+          clearTimeout(t);
+          t = setTimeout(() => {
+            if (!live()) return;
+            if (!idleOK()) return arm();
+            idles++;
+            Voice.say(q);
+            if (idles >= 2) hint();
+            arm();
+          }, 9e3);
+        };
+        arm();
+        eggs.forEach((e) => {
+          e.onpointerdown = (ev) => {
+            ev.preventDefault();
+            if (e._got || !live()) return;
+            arm();
+            if (e.dataset.id === target) {
+              e._got = true;
+              e.classList.remove("hint");
+              record(target, miss === 0);
+              miss = 0;
+              found++;
+              sfx.good();
+              const c = got.length;
+              got.push(e);
+              e.style.zIndex = 3;
+              e.style.cursor = "default";
+              flyTo(e, 50 + (c % 5 - 2) * 2.6, 86 - Math.floor(c / 5) * 1.5, 600, 14);
+              e.animate([{ transform: "scale(1)" }, { transform: "scale(.62)" }], { duration: 600, fill: "forwards" });
+              Voice.say(found === k ? "".concat(pick(PRAISE), " You found them all!") : "".concat(["One", "Two", "Three"][found - 1], "! ").concat(snd(T), "!"));
+              if (found === k) {
+                clearTimeout(t);
+                eggs.forEach((x) => {
+                  x.onpointerdown = null;
+                });
+                setTimeout(res, 1e3);
+              }
+            } else {
+              miss++;
+              totalMiss++;
+              sfx.bad();
+              wobble(e);
+              Voice.say("That egg says ".concat(snd(byId[e.dataset.id]), ". Find ").concat(snd(T), "!"));
+              if (totalMiss >= 2) hint();
+            }
+          };
+        });
+      });
+      chk();
+      eggs.filter((e) => !e._got).forEach(poof);
+      await wait(500);
+    }
+    got.forEach(poof);
+    sfx.pop();
+    const babies = [0, 1, 2].map((i) => {
+      const c = obj("baby", SVG.baby, 46 + i * 4, 86, 6);
+      c.style.cssText += ";z-index:6;cursor:default";
+      popIn(c, i * 150);
+      return c;
+    });
+    await wait(500);
+    babies.forEach((c, i) => slide(c, 38 + i * 12, 44, 1800 + i * 200));
+    await celebrate("The eggs hatched! Off to the sea, baby turtles!");
+  }
+  const GAMES = { frog: gameFrog, penguins: gamePenguins, monkey: gameMonkey, hippo: gameHippo, turtle: gameTurtle };
+  async function introSound(id) {
+    setScene("zoo");
+    const T = byId[id];
+    const card = obj("card", "", 50, 48, 26);
+    setH(card, 26);
+    glyph(card, id);
+    const pic = el("div", "pic");
+    pic.textContent = T.pic;
+    card.append(pic);
+    popIn(card);
+    const zoe = obj("keeper", SVG.keeper, 18, 68, 10);
+    zoe.style.cursor = "default";
+    const b = el("div", "banner");
+    b.textContent = "New sound!";
+    b.style.top = "13%";
+    $("#layer").append(b);
+    sfx.win();
+    await talk("New sound! This letter says ".concat(snd(T), ". ").concat(snd(T), ", ").concat(like(T), "!"), 7e3);
+    const tapTxt = "Tap the letter and say ".concat(snd(T), "!");
+    ask(tapTxt);
+    await new Promise((resolve) => {
+      let taps = 0, next = null;
+      const showNext = () => {
+        if (next || !live()) return;
+        next = obj("go", SVG.arrow, 82, 72, 10);
+        popIn(next);
+        next.onpointerdown = (e) => {
+          e.stopPropagation();
+          resolve();
+        };
+      };
+      card.onpointerdown = () => {
+        taps++;
+        card.animate([{ transform: "scale(1) rotate(0deg)" }, { transform: "scale(1.12) rotate(-4deg)" }, { transform: "scale(1) rotate(0deg)" }], { duration: 400 });
+        Voice.say("".concat(snd(T), "!"));
+        sfx.pop();
+        if (taps === 2) showNext();
+      };
+      setTimeout(showNext, 9e3);
+    });
+    chk();
+  }
+  let screenName = "home";
+  function showScreen(name) {
+    screenName = name;
+    $("#home").hidden = name !== "home";
+    $("#game").hidden = name !== "game";
+    $("#homeBtn").hidden = name !== "game";
+    $("#gear").hidden = name !== "home";
+    $("#dots").hidden = name !== "game";
+    $("#cap").hidden = true;
+  }
+  function renderDots() {
+    $("#dots").innerHTML = L.games.map((_, i) => '<i class="dot'.concat(i < L.done ? " on" : "", '"></i>')).join("");
+  }
+  function chooseGames(k) {
+    let g = shuffle(Object.keys(GAMES));
+    if (g[0] === P.lastGame) g.push(g.shift());
+    const force = (location.search.match(/[?&]game=(\w+)/) || [])[1];
+    if (force && GAMES[force]) g = [force, ...g.filter((x) => x !== force)];
+    return g.slice(0, Math.max(1, Math.min(5, k)));
+  }
+  async function runLesson() {
+    const run = ++RUN;
+    L = planLesson();
+    L.run = run;
+    L.games = chooseGames(P.settings.games);
+    L.done = 0;
+    showScreen("game");
+    renderDots();
+    try {
+      for (const id of L.newOnes) await introSound(id);
+      for (const g of L.games) {
+        try {
+          await GAMES[g]();
+        } catch (e) {
+          if (e === ABORT) throw e;
+          console.error(e);
+        }
+        L.done++;
+        renderDots();
+        P.lastGame = g;
+      }
+      await reward();
+    } catch (e) {
+      if (e !== ABORT) console.error(e);
+    }
+  }
+  async function reward() {
+    applyLesson();
+    const idx = P.lessons % ANIMALS.length;
+    P.stickers.push(idx);
+    P.lessons++;
+    save();
+    setScene("zoo");
+    const [em, name] = ANIMALS[idx];
+    const card = obj("prize", '<span class="em">'.concat(em, "</span>"), 50, 50, 24);
+    setH(card, 24);
+    card.style.cursor = "default";
+    popIn(card);
+    const b = el("div", "banner");
+    b.textContent = "Lesson done!";
+    b.style.top = "16%";
+    $("#layer").append(b);
+    confetti(90);
+    sfx.win();
+    await talk("You did it! ⟦z:".concat(name, "⟧"), 5500);
+    const go = obj("go", SVG.arrow, 82, 72, 10);
+    popIn(go);
+    await new Promise((r) => {
+      go.onpointerdown = r;
+      setTimeout(r, 2e4);
+    });
+    chk();
+    L = null;
+    RUN++;
+    renderHome();
+  }
+  function exitLesson() {
+    if (!L) return renderHome();
+    applyLesson();
+    RUN++;
+    L = null;
+    Voice.stop();
+    save();
+    renderHome();
+  }
+  function startLesson() {
+    ac();
+    Voice.say("Let's play!");
+    runLesson();
+  }
+  function renderHome() {
+    showScreen("home");
+    const h = $("#home");
+    h.innerHTML = scene("zoo");
+    const ids = introduced(), known = ids.filter((id) => isKnown(S(id))).length;
+    const t = el("div", "title");
+    t.innerHTML = "<h1>Zoo Phonics</h1><p></p>";
+    t.querySelector("p").textContent = P.lessons ? "".concat(known, " of ").concat(ids.length, " sounds known · ").concat(P.lessons, " lesson").concat(P.lessons === 1 ? "" : "s", " done") : "Tap Play to meet your first sounds";
+    h.append(t);
+    const start2 = Math.max(0, P.lessons - 2), xs = [10, 25, 40, 55, 70, 85], ys = [76, 67, 76, 67, 76, 67];
+    const path = '<svg class="bg" viewBox="0 0 100 56.25" preserveAspectRatio="none" style="z-index:2;pointer-events:none"><polyline points="'.concat(xs.map((x, i) => "".concat(x, ",").concat(ys[i] * 0.5625)).join(" "), '" fill="none" stroke="#fff" stroke-width="1.1" stroke-dasharray="1.6 1.4" stroke-linecap="round" opacity=".9"/></svg>');
+    h.insertAdjacentHTML("beforeend", path);
+    xs.forEach((x, i) => {
+      const k = start2 + i, n = el("div", "node " + (k < P.lessons ? "done" : k === P.lessons ? "cur" : "future"));
+      n.style.left = x + "%";
+      n.style.top = ys[i] + "%";
+      if (k < P.lessons) n.innerHTML = SVG.star;
+      else if (k === P.lessons) {
+        n.innerHTML = SVG.play;
+        n.onpointerdown = (e) => {
+          e.preventDefault();
+          startLesson();
+        };
+      } else n.textContent = k + 1;
+      h.append(n);
+      if (k === P.lessons) {
+        const p = el("div", "obj keeper", SVG.keeper);
+        p.style.width = "calc(var(--u)*7.5)";
+        centerOn(p, 7.5, 12);
+        p.style.left = x + "%";
+        p.style.top = ys[i] - 20 + "%";
+        p.style.zIndex = 5;
+        p.style.animation = "bob 1.6s ease-in-out infinite";
+        p.onpointerdown = (e) => {
+          e.preventDefault();
+          startLesson();
+        };
+        h.append(p);
+      }
+    });
+    P.stickers.slice(-13).forEach((idx, i) => {
+      const s = el("div", "stk");
+      s.textContent = ANIMALS[idx][0];
+      s.style.left = 5 + i * 5 + "%";
+      s.style.top = 49 + i % 2 * 3.5 + "%";
+      s.style.animationDelay = i * 180 + "ms";
+      h.append(s);
+    });
+    h.insertAdjacentHTML("beforeend", '<svg class="bg" viewBox="0 0 1600 900" preserveAspectRatio="none" style="z-index:3;pointer-events:none">'.concat(bgFence(758), "</svg>"));
+    const shown = ids.slice(-14);
+    shown.forEach((id, i) => {
+      const s = el("div", "fsign" + (isKnown(S(id)) ? " known" : "") + (id.length > 1 ? " l" + id.length : ""));
+      s.textContent = id;
+      s.style.left = 6 + i * 6.4 + "%";
+      s.style.top = "89%";
+      s.onpointerdown = (e) => {
+        e.preventDefault();
+        const T = byId[id];
+        s.animate([{ transform: "scale(1)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }], { duration: 300 });
+        Voice.say("".concat(snd(T), ", ").concat(like(T), "!"));
+      };
+      h.append(s);
+    });
+    if (ids.length > shown.length) {
+      const m = el("div", "fmore");
+      m.textContent = "+".concat(ids.length - shown.length);
+      m.style.left = 6 + shown.length * 6.4 + "%";
+      m.style.top = "89%";
+      h.append(m);
+    }
+    lastPrompt = P.lessons ? "Tap Play for your next lesson!" : "Tap Play to start!";
+  }
+  function holdButton(btn, ms, fn) {
+    let t, raf, t0;
+    const cancel = () => {
+      clearTimeout(t);
+      cancelAnimationFrame(raf);
+      btn.style.setProperty("--p", "0");
+    };
+    btn.onpointerdown = (e) => {
+      e.preventDefault();
+      t0 = performance.now();
+      const tick = () => {
+        btn.style.setProperty("--p", String(Math.min(1, (performance.now() - t0) / ms)));
+        raf = requestAnimationFrame(tick);
+      };
+      tick();
+      t = setTimeout(() => {
+        cancel();
+        fn();
+      }, ms);
+    };
+    btn.onpointerup = btn.onpointerleave = btn.onpointercancel = cancel;
+  }
+  function ago(ts) {
+    const d = ts - Date.now();
+    if (d <= 0) return "now";
+    const h = d / 36e5;
+    return h < 1 ? "in ".concat(Math.ceil(d / 6e4), " min") : h < 48 ? "in ".concat(Math.round(h), " h") : "in ".concat(Math.round(h / 24), " days");
+  }
+  function status(s) {
+    if (!s.intro) return ["lock", "Not yet"];
+    if (isKnown(s)) return ["known", "Knows it"];
+    if (s.m < 0.5) return ["prac", "Practising"];
+    return ["near", "Nearly"];
+  }
+  function openParent() {
+    Voice.stop();
+    const pn = $("#parent");
+    pn.hidden = false;
+    const ids = introduced(), known = ids.filter((id) => isKnown(S(id))).length, nx = nextLocked();
+    const voiceOpts = [["airy", "Claude voice: Airy"], ["buttery", "Claude voice: Buttery"], ["rounded", "Claude voice: Rounded"], ["glassy", "Claude voice: Glassy"]];
+    const rows = CURRICULUM.map((c) => {
+      const s = S(c.id), [cls, lab] = status(s);
+      return '<tr><td class="g">'.concat(c.id, "</td><td>").concat(c.pic, " ").concat(c.word, '</td><td><span class="chip ').concat(cls, '">').concat(lab, '</span></td><td><div class="bar"><i style="width:').concat(Math.round(s.m * 100), '%"></i></div></td><td>').concat(s.ok, "/").concat(s.n, "</td><td>").concat(s.intro ? s.box : "–", "</td><td>").concat(s.intro && s.n ? ago(s.due) : "–", '</td><td><button class="btn sm" data-hear="').concat(c.id, '">Hear</button> ').concat(isKnown(s) ? "" : '<button class="btn sm" data-know="'.concat(c.id, '">She knows it</button>'), "</td></tr>");
+    }).join("");
+    pn.innerHTML = '<div class="pp" role="dialog" aria-label="Grown-ups">\n    <header><h2>Grown-ups</h2><button class="btn primary" id="ppDone">Back to the zoo</button></header>\n    <p class="sum">'.concat(P.lessons, " lessons played · ").concat(ids.length, " sounds introduced · ").concat(known, " known. ").concat(nx ? "Next new sound: <b>".concat(nx.id, "</b> (").concat(nx.word, ").") : ids.length < CURRICULUM.length ? "Two-letter sounds unlock once all 26 single letters are known." : "Every sound is unlocked.", '</p>\n    <h3>Settings</h3>\n    <div class="sets">\n      <label for="setVoice">Voice<select id="setVoice"><option value="natasha">Our recorded voice (built in)</option><option value="device">This device\'s voice</option>').concat(Voice.tts ? voiceOpts.map(([v, l]) => '<option value="'.concat(v, '">').concat(l, "</option>")).join("") : "", '</select></label>\n      <label for="setDev">Device voice<select id="setDev"><option value="">Best Australian female (auto)</option></select></label>\n      <label for="setRate">Speaking speed<input id="setRate" type="range" min="0.7" max="1.1" step="0.05"></label>\n      <label for="setPer">Questions per game<select id="setPer">').concat([3, 4, 5, 6].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n      <label for="setGames">Games per lesson<select id="setGames">').concat([2, 3, 4, 5].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n    </div>\n    <p><button class="btn sm" id="testVoice">Test the voice</button> <span id="voiceNote" class="how"></span></p>\n    <h3>Her sounds</h3>\n    <div class="tbl"><table><thead><tr><th>Sound</th><th>Keyword</th><th>Status</th><th>Mastery</th><th>Right first time</th><th>Level</th><th>Next review</th><th></th></tr></thead><tbody>').concat(rows, '</tbody></table></div>\n    <h3>How it decides what to teach</h3>\n    <p class="how">Every answer updates a mastery score for that sound; only the first tap of each question counts. Each lesson focuses on the three sounds that most need work (new, shaky or due for review) and mixes in sounds she already knows. Sounds she gets right climb levels and come back less often: 5 minutes, 4 hours, 1 day, 3 days, then a week. A new sound arrives only when every sound so far has been tried at least 6 times and no more than one is still shaky. Two-letter sounds (sh, ch, ee…) wait until all 26 single letters are known. Progress is saved on this device').concat(cloudRef ? " and to your Claude account, so it follows you between devices" : "", '.</p>\n    <h3>Start again</h3>\n    <p><button class="btn danger" id="reset">Erase all progress</button></p>\n  </div>');
+    const sv = $("#setVoice");
+    sv.value = P.settings.voice;
+    if (!sv.value) sv.value = "natasha";
+    sv.onchange = () => {
+      P.settings.voice = sv.value;
+      save();
+    };
+    const sd = $("#setDev");
+    Voice.englishVoices().forEach((v) => {
+      const o = document.createElement("option");
+      o.value = v.name;
+      o.textContent = "".concat(v.name, " (").concat(v.lang, ")");
+      sd.append(o);
+    });
+    sd.value = P.settings.devVoice || "";
+    if (sd.value !== (P.settings.devVoice || "")) sd.value = "";
+    const note = () => {
+      const d = Voice.dev;
+      $("#voiceNote").textContent = !d ? "No English voice found on this device." : /en[-_]AU/i.test(d.lang) ? "Using ".concat(d.name, ".") : "Using ".concat(d.name, ". No Australian voice on this device: on Windows open this in Microsoft Edge (Natasha); on iPad add Settings › Accessibility › Spoken Content › Voices › English › Karen (Enhanced).");
+    };
+    note();
+    sd.onchange = () => {
+      P.settings.devVoice = sd.value;
+      Voice.pickDevice();
+      save();
+      note();
+    };
+    const sr = $("#setRate");
+    sr.value = P.settings.rate;
+    sr.onchange = () => {
+      P.settings.rate = +sr.value;
+      save();
+    };
+    const sp = $("#setPer");
+    sp.value = String(P.settings.perGame);
+    sp.onchange = () => {
+      P.settings.perGame = +sp.value;
+      save();
+    };
+    const sg = $("#setGames");
+    sg.value = String(P.settings.games);
+    sg.onchange = () => {
+      P.settings.games = +sg.value;
+      save();
+    };
+    $("#testVoice").onclick = () => Voice.say("Hop to ".concat(snd(byId.s), ", ").concat(like(byId.s)));
+    $("#ppDone").onclick = () => {
+      pn.hidden = true;
+      renderHome();
+    };
+    pn.querySelectorAll("[data-hear]").forEach((b) => {
+      b.onclick = () => {
+        const T = byId[b.dataset.hear];
+        Voice.say("".concat(snd(T), ", ").concat(like(T)));
+      };
+    });
+    pn.querySelectorAll("[data-know]").forEach((b) => {
+      b.onclick = () => {
+        const s = S(b.dataset.know);
+        s.intro = true;
+        s.m = Math.max(s.m, 0.9);
+        s.n = Math.max(s.n, 8);
+        s.ok = Math.max(s.ok, 7);
+        s.box = Math.max(s.box, 3);
+        s.due = Date.now() + INTERVALS[3];
+        save();
+        openParent();
+      };
+    });
+    const rs = $("#reset");
+    let armT;
+    rs.onclick = () => {
+      if (!rs.classList.contains("armed")) {
+        rs.classList.add("armed");
+        rs.textContent = "Tap again to erase everything";
+        armT = setTimeout(() => {
+          rs.classList.remove("armed");
+          rs.textContent = "Erase all progress";
+        }, 4e3);
+        return;
+      }
+      clearTimeout(armT);
+      const keep = P.settings;
+      P = DEFAULT();
+      P.settings = keep;
+      save();
+      openParent();
+    };
+  }
+  function fit() {
+    const w = innerWidth, h = innerHeight;
+    $("#turn").hidden = !(w > 0 && h > w * 1.05);
+  }
+  function start(data) {
+    var _a2, _b2, _c2;
+    P = data && data.P ? normalize(data.P) : loadLocal();
+    fit();
+    addEventListener("resize", fit);
+    addEventListener("orientationchange", fit);
+    Voice.init();
+    holdButton($("#gear"), 1200, openParent);
+    holdButton($("#homeBtn"), 1e3, exitLesson);
+    $("#sayBtn").onpointerdown = (e) => {
+      e.preventDefault();
+      if ($("#sayBtn").classList.contains("stop") && Voice.speaking()) Voice.stop();
+      else Voice.say(lastPrompt);
+    };
+    renderHome();
+    cloudInit();
+    (_c2 = (_b2 = (_a2 = window.claude) == null ? void 0 : _a2.hot) == null ? void 0 : _b2.snapshot) == null ? void 0 : _c2.call(_b2, () => ({ P: JSON.parse(JSON.stringify(P)) }));
+  }
+  ((_b = (_a = window.claude) == null ? void 0 : _a.hot) == null ? void 0 : _b.ready) ? window.claude.hot.ready(start) : start((_e = (_d = (_c = window.claude) == null ? void 0 : _c.hot) == null ? void 0 : _d.data) != null ? _e : {});
 })();
 </script>
 <script>
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-try { navigator.storage?.persist?.(); } catch {}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 </script>
