@@ -33,7 +33,9 @@ body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-seri
 /* --sat: room for the iPad's clock bar, which a home-screen app draws over the top of the page */
 #stage{--sat:0px;--sat:env(safe-area-inset-top,0px)}
 .standalone #stage{--sat:20px;--sat:max(20px,env(safe-area-inset-top,0px))}
-.standalone,.standalone body{background:#5db546;background:linear-gradient(#7fd0ff 50%,#5db546 50%)}
+/* A home-screen app on older iPads can't draw the bottom 20px of the screen; iOS fills it with the page's
+   background colour, so that is set to the ground of the scene showing (see scene()). */
+.standalone,.standalone body{background:#5db546}
 #stage.framed{border-radius:calc(var(--u)*1);box-shadow:0 10px 40px #0006}
 #err{position:fixed;left:16px;right:16px;bottom:16px;z-index:200;background:#fff;color:#2b2340;border:3px solid #e2543a;border-radius:12px;padding:12px 16px;font:15px/1.4 system-ui,sans-serif;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
 .screen{position:absolute;top:0;right:0;bottom:0;left:0}
@@ -238,7 +240,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   const LEGACY = /[?&]legacy\b/.test(location.search);
   const STANDALONE = !!navigator.standalone || /[?&]standalone\b/.test(location.search);
   if (STANDALONE) document.documentElement.classList.add("standalone");
-  const BUILD = "05 Dec 2026, 19:26";
+  const BUILD = "05 Dec 2026, 19:29";
   if (!window.PointerEvent || LEGACY) {
     const fire = (type, ev) => {
       const pt = ev.changedTouches && ev.changedTouches[0] || ev;
@@ -1274,6 +1276,11 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       if (kind === "jungle") s += bgFence(470) + palm(210) + '<ellipse cx="430" cy="810" rx="340" ry="60" fill="#c9a26b" opacity=".5"/>';
       s += tufts(kind.length * 7 + 3, 540, 890, 46, "#4fa83a") + flowers(kind.length * 11 + 5, 560, 880, kind === "jungle" ? 8 : 14);
       if (kind === "hippo") s += '<ellipse cx="360" cy="760" rx="440" ry="200" fill="#5c8f36"/><ellipse cx="360" cy="760" rx="420" ry="184" fill="url(#gWater)"/><ellipse cx="560" cy="660" rx="90" ry="10" fill="none" stroke="#fff" stroke-width="5" opacity=".4"/>';
+    }
+    if (STANDALONE) {
+      const g = { pond: "#2b8fd6", ice: "#eef8ff", beach: "#f3d9a4" }[kind] || "#5db546";
+      document.documentElement.style.background = g;
+      document.body.style.background = g;
     }
     const k = ++sceneN;
     return (s + "</svg>").replace(/\b(gSky|gWater|gGrass)\b/g, "$1_" + k);
@@ -2410,15 +2417,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     };
   }
   function fit() {
-    let w = innerWidth, h = innerHeight;
-    if (STANDALONE && screen.width > 0 && screen.height > 0) {
-      const big = Math.max(screen.width, screen.height), small = Math.min(screen.width, screen.height);
-      const sw = w >= h ? big : small, sh = w >= h ? small : big;
-      if (sw >= w && sh >= h && sw - w <= 40 && sh - h <= 40) {
-        w = sw;
-        h = sh;
-      }
-    }
+    const w = innerWidth, h = innerHeight;
     $("#turn").hidden = !(w > 0 && h > w * 1.05);
     if (!(w > 0 && h > 0)) return;
     $("#wrap").style.height = h + "px";
