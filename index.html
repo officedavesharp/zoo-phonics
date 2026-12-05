@@ -240,7 +240,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   const LEGACY = /[?&]legacy\b/.test(location.search);
   const STANDALONE = !!navigator.standalone || /[?&]standalone\b/.test(location.search);
   if (STANDALONE) document.documentElement.classList.add("standalone");
-  const BUILD = "05 Dec 2026, 19:33";
+  const BUILD = "05 Dec 2026, 19:43";
   if (!window.PointerEvent || LEGACY) {
     const fire = (type, ev) => {
       const pt = ev.changedTouches && ev.changedTouches[0] || ev;
@@ -1137,7 +1137,8 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       s.st = s.st || 0.01;
       const gap = Math.max(0, now - (s.last || now)) / DAY, R = recall(s, now);
       if (acc >= 0.75) s.st = Math.min(120, s.st + Math.max(s.st, gap) * (1.2 + 2.5 * (1 - R)));
-      else if (acc < 0.5) s.st = Math.max(0.01, s.st * 0.4);
+      else if (acc >= 0.5) s.st = Math.max(0.01, s.st * (0.6 + 1.2 * (acc - 0.5)));
+      else s.st = Math.max(0.01, s.st * 0.4);
       s.last = now;
       s.due = reviewAt(s);
     }
