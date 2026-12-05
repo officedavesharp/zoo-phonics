@@ -109,7 +109,6 @@ body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-seri
 .starRow i svg{width:62%}
 .starRow i.an{width:calc(var(--u)*6.5);height:calc(var(--u)*6.5);border-style:dashed;border-color:var(--sun);margin-left:calc(var(--u)*1.4)}
 .starRow .an span{font-size:calc(var(--u)*4)}
-.zooLbl{position:absolute;left:0;right:0;top:-14%;margin:0 auto;width:-webkit-fit-content;width:fit-content;font:700 calc(var(--u)*1.8)/1 Fredoka,sans-serif;color:var(--ink);background:#fff;border-radius:99px;padding:.3em .8em;box-shadow:0 calc(var(--u)*.3) 0 #0002}
 .zooAnimal{position:absolute;font-size:calc(var(--u)*7.5);line-height:1;margin:-.5em 0 0 -.5em;cursor:pointer;z-index:5;animation:bob 3s ease-in-out infinite;animation-delay:var(--d,0s)}
 .legacy .eye,.legacy .keeper .arm,.legacy .monkey .tail,.legacy .hippo .mouth{animation:none!important}
 .golden{filter:drop-shadow(0 0 calc(var(--u)*1.2) #ffd23f)}
@@ -228,7 +227,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     return e;
   };
   const LEGACY = /[?&]legacy\b/.test(location.search);
-  const BUILD = "05 Dec 2026, 19:11";
+  const BUILD = "05 Dec 2026, 19:15";
   if (!window.PointerEvent || LEGACY) {
     const fire = (type, ev) => {
       const pt = ev.changedTouches && ev.changedTouches[0] || ev;
@@ -1258,7 +1257,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       s += '<path d="M1450 860q20-30 40 0z" fill="#ff8fab"/><path d="M120 840q14-24 28 0z" fill="#ffd23f"/>';
     } else {
       s += '<path d="M0 430C260 330 520 380 760 410S1240 330 1600 400V900H0Z" fill="#b9e68f"/>';
-      if (kind === "zoo") s += acacia(980, 470, 0.9) + acacia(200, 450, 0.7) + gate(1240, 270, 0.9);
+      if (kind === "zoo") s += acacia(980, 470, 0.9) + acacia(200, 450, 0.7) + '<g class="zooGate">' + gate(1240, 270, 0.9) + "</g>";
       if (kind === "meadow" || kind === "hippo") s += acacia(1300, 460, 0.8) + acacia(520, 440, 0.6);
       s += '<path d="M0 520C380 450 760 520 1100 490S1450 470 1600 500V900H0Z" fill="url(#gGrass)"/>';
       if (kind === "jungle") s += bgFence(470) + palm(210) + '<ellipse cx="430" cy="810" rx="340" ry="60" fill="#c9a26b" opacity=".5"/>';
@@ -1425,6 +1424,27 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       }, 1550);
     } else t._busy = false;
   }
+  let gateBusy = false;
+  const gateTap = (root, go) => (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (gateBusy) return;
+    gateBusy = true;
+    const g = root.querySelector(".zooGate");
+    if (g) g.animate([0, -16, 0, -6, 0].map((v) => ({ transform: "translate(0px,".concat(v, "px)") })), { duration: 450, easing: "ease-out" });
+    tone([523, 659, 784], 0.07);
+    setTimeout(() => {
+      gateBusy = false;
+      go();
+    }, 400);
+  };
+  function leaveZoo() {
+    if (!L || !L.zoo) return;
+    RUN++;
+    L = null;
+    Voice.stop();
+    renderHome();
+  }
   async function openMyZoo() {
     if (L) return;
     const run = ++RUN;
@@ -1435,6 +1455,9 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     const owned = Array.from(new Set(P.stickers));
     const keeper = obj("keeper", SVG.keeper, 8, 70, 8);
     keeper.style.cursor = "default";
+    const zh = el("div", "zooHot");
+    zh.onpointerdown = gateTap($("#layer"), leaveZoo);
+    $("#layer").append(zh);
     if (!owned.length) {
       showCap("Finish 6 lessons to bring the first animal to your zoo!");
       lastPrompt = "";
@@ -1445,7 +1468,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     const perRow = Math.min(7, Math.max(3, Math.ceil(owned.length / 3)));
     owned.slice(0, 24).forEach((idx, i) => {
       const row = Math.floor(i / perRow), col = i % perRow, rowN = Math.min(perRow, owned.length - row * perRow);
-      const x = rowN === 1 ? 55 : 22 + col * (68 / Math.max(1, rowN - 1)) + (row % 2 ? 3 : 0), y = 46 + row * 17;
+      const x = rowN === 1 ? 45 : 19 + col * (49 / Math.max(1, rowN - 1)) + (row % 2 ? 3 : 0), y = 46 + row * 17;
       const a = el("div", "zooAnimal");
       a.textContent = ANIMALS[idx][0];
       a.style.left = x + "%";
@@ -2216,12 +2239,8 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       m.style.top = "89%";
       h.append(m);
     }
-    const zh = el("div", "zooHot", '<span class="zooLbl">My zoo</span>');
-    zh.onpointerdown = (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      openMyZoo();
-    };
+    const zh = el("div", "zooHot");
+    zh.onpointerdown = gateTap(h, openMyZoo);
     h.append(zh);
     lastPrompt = P.lessons ? "Tap Play for your next lesson!" : "Tap Play to start!";
   }
