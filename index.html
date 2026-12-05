@@ -88,7 +88,7 @@ body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-seri
 .hbtn svg{position:absolute;left:21%;top:21%;width:58%;height:58%}
 /* Older iPads: no looping decorative animations (they flicker against the scripted animation fallback) */
 .legacy .peng,.legacy .swim,.legacy .walk,.legacy .stk,.legacy .zooAnimal{animation:none!important}
-/* fun: sparkles, the golden surprise, scenery toys, idle life, My Zoo, balloons */
+/* fun: sparkles, the golden surprise, scenery toys, idle life, My Zoo */
 .spark{position:absolute;z-index:46;pointer-events:none;font-size:calc(var(--u)*2.6);line-height:1;margin:-.5em 0 0 -.5em}
 .gold{position:absolute;left:50%;top:46%;z-index:47;pointer-events:none;font-size:calc(var(--u)*16);line-height:1;margin:-.5em 0 0 -.5em}
 .toy{cursor:pointer;transform-box:fill-box;transform-origin:center}
@@ -112,7 +112,6 @@ body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-seri
 .zooLbl{position:absolute;left:0;right:0;top:-14%;margin:0 auto;width:-webkit-fit-content;width:fit-content;font:700 calc(var(--u)*1.8)/1 Fredoka,sans-serif;color:var(--ink);background:#fff;border-radius:99px;padding:.3em .8em;box-shadow:0 calc(var(--u)*.3) 0 #0002}
 .zooAnimal{position:absolute;font-size:calc(var(--u)*7.5);line-height:1;margin:-.5em 0 0 -.5em;cursor:pointer;z-index:5;animation:bob 3s ease-in-out infinite;animation-delay:var(--d,0s)}
 .legacy .eye,.legacy .keeper .arm,.legacy .monkey .tail,.legacy .hippo .mouth{animation:none!important}
-.balloon .glyph{top:37%;color:#fff;font-size:calc(var(--u)*4.4*var(--k));text-shadow:0 0 calc(var(--u)*.35) #0007}
 .golden{filter:drop-shadow(0 0 calc(var(--u)*1.2) #ffd23f)}
 .crown{position:absolute;left:0;right:0;top:-18%;text-align:center;font-size:calc(var(--u)*3.4);line-height:1;pointer-events:none}
 .hbtn::after{content:'';position:absolute;top:-8%;right:-8%;bottom:-8%;left:-8%;border-radius:50%;background:conic-gradient(var(--red) calc(var(--p,0)*360deg),transparent 0);-webkit-mask:radial-gradient(circle,transparent 64%,#000 65%);mask:radial-gradient(circle,transparent 64%,#000 65%);pointer-events:none}
@@ -229,7 +228,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     return e;
   };
   const LEGACY = /[?&]legacy\b/.test(location.search);
-  const BUILD = "05 Dec 2026, 18:54";
+  const BUILD = "05 Dec 2026, 19:11";
   if (!window.PointerEvent || LEGACY) {
     const fire = (type, ev) => {
       const pt = ev.changedTouches && ev.changedTouches[0] || ev;
@@ -1474,58 +1473,6 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       a.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 400, delay: i * 60, fill: "backwards" });
     });
   }
-  const balloonSVG = (c) => '<svg viewBox="0 0 80 120"><path d="M40 92q-7 14 3 27" stroke="#9a9a9a" stroke-width="2" fill="none"/><ellipse cx="40" cy="44" rx="34" ry="42" fill="'.concat(c, '"/><ellipse cx="27" cy="27" rx="8" ry="13" fill="#fff" opacity=".35"/><path d="M34 85h12l-6 8z" fill="').concat(c, '"/></svg>');
-  async function bonusRound() {
-    const letters = introduced().slice(-6);
-    if (!letters.length) return;
-    setScene("zoo");
-    lastPrompt = "";
-    showCap("Bonus: pop the balloons!");
-    const cols = ["#ff6b6b", "#4dabf7", "#f5b700", "#51cf66", "#9775fa", "#ff922b"];
-    let popped = 0, live1 = true;
-    let timer = 0;
-    const spawn = () => {
-      if (!live1 || !live()) {
-        clearInterval(timer);
-        return;
-      }
-      const id = pick(letters), x = rnd(10, 90), dur = rnd(6500, 9e3);
-      const b = obj("balloon", balloonSVG(pick(cols)), x, 115, 8);
-      glyph(b, id);
-      b.style.zIndex = 20;
-      const a = slide(b, x + rnd(-6, 6), -20, dur);
-      const gone = setTimeout(() => b.remove(), dur + 50);
-      b.onpointerdown = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (b._popped) return;
-        b._popped = true;
-        popped++;
-        const r = b.getBoundingClientRect(), st = $("#stage").getBoundingClientRect();
-        const px = (r.left + r.width / 2 - st.left) / st.width * 100, py = (r.top + r.height * 0.4 - st.top) / st.height * 100;
-        try {
-          a.cancel();
-        } catch {
-        }
-        clearTimeout(gone);
-        b.remove();
-        noise(0.12, 0.4, 1500);
-        burst(px, py, 7, ["✨", "⭐"]);
-        Voice.sayAfter("".concat(snd(byId[id]), "!"));
-      };
-    };
-    logEvent({ bonus: "start" });
-    timer = setInterval(spawn, 1100);
-    spawn();
-    await wait(15e3);
-    live1 = false;
-    clearInterval(timer);
-    await wait(3500);
-    logEvent({ bonus: "end", popped });
-    sfx.win();
-    confetti(60);
-    await talk("Hooray!");
-  }
   function choose(items, target, askText, onWrong) {
     const T = byId[target];
     const opts = items.map((i) => i.dataset.id), shownAt = performance.now();
@@ -2167,7 +2114,6 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     }
     await sleep(300);
     chk();
-    await bonusRound();
     L = null;
     RUN++;
     renderHome();
