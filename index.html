@@ -74,7 +74,10 @@ body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-seri
 #hud .side.r{justify-content:flex-end}
 #hud .side>*+*{margin-left:calc(var(--u)*1.2)}
 .hbtn{width:calc(var(--u)*6);height:calc(var(--u)*6);border-radius:50%;border:0;background:#fff;box-shadow:0 calc(var(--u)*.4) 0 #0002;display:grid;place-items:center;cursor:pointer;position:relative;padding:0}
-.hbtn svg{width:58%;height:58%}
+/* positioned, not grid-centred: iOS 12 Safari can't lay out a <button> as a grid */
+.hbtn svg{position:absolute;left:21%;top:21%;width:58%;height:58%}
+/* Older iPads: no looping decorative animations (they flicker against the scripted animation fallback) */
+.legacy .peng,.legacy .swim,.legacy .walk,.legacy .stk{animation:none!important}
 .hbtn::after{content:'';position:absolute;top:-8%;right:-8%;bottom:-8%;left:-8%;border-radius:50%;background:conic-gradient(var(--red) calc(var(--p,0)*360deg),transparent 0);-webkit-mask:radial-gradient(circle,transparent 64%,#000 65%);mask:radial-gradient(circle,transparent 64%,#000 65%);pointer-events:none}
 #sayBtn .ic-stop{display:none}
 #sayBtn.stop .ic-stop{display:block}
@@ -216,7 +219,8 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     document.addEventListener("touchend", (e) => fire("pointerup", e), { capture: true, passive: false });
     document.addEventListener("touchcancel", (e) => fire("pointercancel", e), { capture: true });
   }
-  if (!Element.prototype.animate || LEGACY) {
+  if (!Element.prototype.animate || typeof Animation === "undefined" || !("finished" in Animation.prototype) || LEGACY) {
+    document.documentElement.classList.add("legacy");
     const EASE = { linear: (t) => t, "ease-in": (t) => t * t, "ease-out": (t) => 1 - (1 - t) * (1 - t), "ease-in-out": (t) => t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t) };
     const NUM = /-?\d*\.?\d+(?:e-?\d+)?/g;
     const mix = (a, b, t) => {
@@ -264,9 +268,9 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       } };
       const t0 = performance.now() + delay;
       if (delay && (fill === "backwards" || fill === "both")) apply(0);
-      const tick = (now) => {
+      const tick = () => {
         if (done) return;
-        const e = now - t0;
+        const e = performance.now() - t0;
         if (e < 0) {
           raf = requestAnimationFrame(tick);
           return;
