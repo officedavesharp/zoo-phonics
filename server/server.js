@@ -17,9 +17,11 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json',
   '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg', '.png': 'image/png', '.md': 'text/plain; charset=utf-8',
 };
-const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' };
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, PUT, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' };
 
+const ANSWERS = path.join(DATA, 'answers'); // every tap, one JSON object per line, a file per month
 fs.mkdirSync(HISTORY, { recursive: true });
+fs.mkdirSync(ANSWERS, { recursive: true });
 
 // Small per-IP limit on the progress API: plenty for the family's devices, slow for anything abusive.
 const hits = new Map();
@@ -88,6 +90,26 @@ function progress(req, res) {
   });
 }
 
+// The answer log: devices send batches of answer events; each is appended with the time it arrived.
+function answers(req, res) {
+  if (req.method === 'OPTIONS') return send(res, 204, '', CORS);
+  if (req.method !== 'POST') return json(res, 405, { error: 'method not allowed' });
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  if (limited(ip)) return json(res, 429, { error: 'slow down' });
+  let size = 0; const chunks = [];
+  req.on('data', c => { size += c.length; if (size > MAX_BODY) { json(res, 413, { error: 'too large' }); req.destroy(); } else chunks.push(c); });
+  req.on('end', () => {
+    if (res.writableEnded) return;
+    let body;
+    try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return json(res, 400, { error: 'not JSON' }); }
+    const events = body && Array.isArray(body.events) ? body.events.filter(e => e && typeof e === 'object' && !Array.isArray(e)).slice(0, 1000) : null;
+    if (!events) return json(res, 400, { error: 'expected {events: [...]}' });
+    const now = new Date(), file = path.join(ANSWERS, now.toISOString().slice(0, 7) + '.jsonl');
+    const lines = events.map(e => JSON.stringify({ ...e, rx: now.getTime() })).join('\n') + (events.length ? '\n' : '');
+    fs.appendFile(file, lines, err => err ? json(res, 500, { error: 'could not save' }) : json(res, 200, { ok: true, saved: events.length }));
+  });
+}
+
 function serveFile(req, res, pathname) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'method not allowed');
   let rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
@@ -108,5 +130,6 @@ http.createServer((req, res) => {
   const { pathname } = new URL(req.url, 'http://x');
   if (pathname === '/healthz') return send(res, 200, 'ok', { 'Content-Type': 'text/plain' });
   if (pathname === '/api/progress') return progress(req, res);
+  if (pathname === '/api/answers') return answers(req, res);
   serveFile(req, res, pathname);
 }).listen(PORT, process.env.HOST || undefined, () => console.log(`Zoo Phonics on :${PORT}, progress in ${FILE}`));

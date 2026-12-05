@@ -37,6 +37,7 @@ body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-seri
 .glyph{position:absolute;left:0;right:0;top:50%;margin-top:-.5em;text-align:center;font-family:Andika,'Comic Sans MS',sans-serif;font-weight:700;line-height:1;color:var(--ink);pointer-events:none;white-space:nowrap}
 .pad .glyph{top:44%;font-size:calc(var(--u)*6.4*var(--k))}
 .peng .glyph{top:64%;font-size:calc(var(--u)*4.2*var(--k))}
+.peng .glyph.picg{font-size:calc(var(--u)*3.4)}
 .sign .glyph{top:30%;font-size:calc(var(--u)*5.6*var(--k))}
 .block{border-radius:calc(var(--u)*1.1);background:var(--c);box-shadow:inset 0 calc(var(--u)*-.6) 0 #0003,inset 0 calc(var(--u)*.4) 0 #fff7,0 calc(var(--u)*.3) 0 #0002}
 .block .glyph{font-size:calc(var(--bs)*.62*var(--k))}
@@ -201,7 +202,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     return e;
   };
   const LEGACY = /[?&]legacy\b/.test(location.search);
-  const BUILD = "05 Dec 2026, 17:41";
+  const BUILD = "05 Dec 2026, 18:02";
   if (!window.PointerEvent || LEGACY) {
     const fire = (type, ev) => {
       const pt = ev.changedTouches && ev.changedTouches[0] || ev;
@@ -345,9 +346,8 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   const CONFUSE = /* @__PURE__ */ new Set(["b|d", "d|b", "p|q", "q|p", "b|p", "p|b", "d|q", "q|d", "m|w", "w|m", "n|u", "u|n"]);
   const ANIMALS = [["🦁", "lion"], ["🐘", "elephant"], ["🦒", "giraffe"], ["🐨", "koala"], ["🦓", "zebra"], ["🐼", "panda"], ["🦘", "kangaroo"], ["🐧", "penguin"], ["🐒", "monkey"], ["🦛", "hippo"], ["🦩", "flamingo"], ["🐯", "tiger"], ["🐊", "crocodile"], ["🦜", "parrot"], ["🐢", "turtle"], ["🦍", "gorilla"], ["🦏", "rhino"], ["🐫", "camel"], ["🦭", "seal"], ["🦥", "sloth"], ["🦦", "otter"], ["🐆", "leopard"], ["🦔", "hedgehog"], ["🦙", "llama"]];
   const PRAISE = ["Yes!", "Great job!", "You got it!", "Well done!", "Super!", "Brilliant!", "Hooray!"];
-  const INTERVALS = [0, 5 * 6e4, 4 * 36e5, 864e5, 3 * 864e5, 7 * 864e5];
   const KEY = "zooPhonics.v2";
-  const DEFAULT = () => ({ v: 1, updatedAt: 0, lessons: 0, stickers: [], sounds: {}, lastGame: "", settings: { voice: "natasha", devVoice: "", rate: 0.9, perGame: 4, games: 3 } });
+  const DEFAULT = () => ({ v: 1, updatedAt: 0, lessons: 0, stickers: [], sounds: {}, confuse: {}, lastGame: "", settings: { voice: "natasha", devVoice: "", rate: 0.9, perGame: 4, games: 3 } });
   function normalize(d) {
     const D = DEFAULT();
     if (!d || typeof d !== "object") return D;
@@ -356,6 +356,14 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     o.sounds = d.sounds && typeof d.sounds === "object" ? d.sounds : {};
     o.stickers = Array.isArray(d.stickers) ? d.stickers.filter((n) => Number.isInteger(n) && n >= 0 && n < ANIMALS.length) : [];
     o.lessons = Number.isFinite(+d.lessons) ? +d.lessons : 0;
+    o.confuse = d.confuse && typeof d.confuse === "object" && !Array.isArray(d.confuse) ? d.confuse : {};
+    const BOX_ST = [0.01, 0.05, 0.5, 2, 6, 15];
+    Object.values(o.sounds).forEach((s) => {
+      if (s && s.intro && !s.st) {
+        s.st = BOX_ST[Math.max(0, Math.min(5, s.box | 0))];
+        s.last = s.seen || Date.now();
+      }
+    });
     return o;
   }
   function loadLocal() {
@@ -374,9 +382,9 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   let P = DEFAULT();
   const S = (id) => {
     var _a2;
-    return (_a2 = P.sounds)[id] || (_a2[id] = { intro: false, n: 0, ok: 0, m: 0, box: 0, due: 0, seen: 0 });
+    return (_a2 = P.sounds)[id] || (_a2[id] = { intro: false, n: 0, ok: 0, m: 0, st: 0, last: 0, due: 0, seen: 0 });
   };
-  const isKnown = (s) => s.m >= 0.8 && s.n >= 8 && s.box >= 2;
+  const isKnown = (s) => s.m >= 0.8 && s.n >= 8 && (s.st || 0) >= 1;
   const introduced = () => CURRICULUM.filter((c) => S(c.id).intro).map((c) => c.id);
   let cloudRef = null, saving = false, again = false;
   async function save() {
@@ -471,8 +479,32 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       Voice.pickDevice();
       if (screenName === "home" && !L) renderHome();
     },
+    // Send the answer log in batches; each batch is dropped from the device only once the server has it.
+    flushing: false,
+    async flushLog() {
+      if (this.off || this.flushing || !LOG.length) return;
+      this.flushing = true;
+      let sent = false;
+      try {
+        const batch = LOG.slice(0, 500);
+        const r = await fetch(this.api().replace(/progress$/, "answers"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ events: batch }) });
+        if (r.ok) {
+          sent = true;
+          LOG = LOG.slice(batch.length);
+          try {
+            localStorage.setItem("zooPhonics.log", JSON.stringify(LOG));
+          } catch {
+          }
+        }
+      } catch (e) {
+      }
+      this.flushing = false;
+      if (sent && LOG.length) setTimeout(() => this.flushLog(), 1e3);
+    },
     async pull() {
-      if (this.off || L) return;
+      if (this.off) return;
+      this.flushLog();
+      if (L) return;
       const d = await this.get();
       if (d && (d.updatedAt || 0) > (P.updatedAt || 0)) this.adopt(d);
       else if (d !== void 0 && P.updatedAt && (!d || P.updatedAt > (d.updatedAt || 0))) this.push();
@@ -491,6 +523,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
           if (!L) this.adopt(d);
         } else if (!r.ok) throw new Error("HTTP " + r.status);
         this.ok();
+        this.flushLog();
       } catch (e) {
         this.error = "Not saved to the server yet (offline?). It will try again.";
         refreshSync();
@@ -894,11 +927,45 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   });
   function ask(text, repeatText) {
     lastPrompt = repeatText || text;
-    return Voice.sayAfter(text);
+    askPending = true;
+    const p = Voice.sayAfter(text);
+    Promise.resolve(p).then(() => {
+      askPending = false;
+      askDoneAt = performance.now();
+    });
+    return p;
   }
-  function record(id, ok, w = 1) {
+  const DAY = 864e5;
+  const REVIEW_AT = 0.8;
+  const recall = (s, now = Date.now()) => s.st ? Math.exp(-Math.max(0, now - (s.last || now)) / DAY / s.st) : 0;
+  const reviewAt = (s) => (s.last || Date.now()) + s.st * DAY * Math.log(1 / REVIEW_AT);
+  let LOG = [];
+  try {
+    LOG = JSON.parse(localStorage.getItem("zooPhonics.log")) || [];
+  } catch {
+  }
+  function logEvent(e) {
+    LOG.push(Object.assign({ t: Date.now(), g: L && L.game || "", q: L ? L.q : 0 }, e));
+    if (LOG.length > 3e3) LOG = LOG.slice(-3e3);
+    try {
+      localStorage.setItem("zooPhonics.log", JSON.stringify(LOG));
+    } catch {
+    }
+  }
+  let askDoneAt = 0, askPending = false;
+  function speedCredit(rtMs, idles) {
+    let c = rtMs <= 3e3 ? 1 : rtMs >= 9e3 ? 0.6 : 1 - 0.4 * (rtMs - 3e3) / 6e3;
+    if (idles >= 2) c = Math.min(c, 0.3);
+    else if (idles >= 1) c = Math.min(c, 0.6);
+    return c;
+  }
+  const reactionMs = (shownAt) => askPending ? 0 : Math.max(0, performance.now() - Math.max(shownAt, askDoneAt));
+  function record(id, ok, o = {}) {
     var _a2;
-    const s = S(id);
+    const s = S(id), k = o.k || 3;
+    let w = o.w == null ? 1 : o.w;
+    if (ok) w *= Math.min(1, (1 - 1 / k) / 0.75) * (o.speed == null ? 1 : o.speed);
+    else w *= (1 + Math.max(0, 1 / k - 0.25)) * (L.tired ? 0.5 : 1);
     s.n += 1;
     if (ok) s.ok += 1;
     s.m += 0.25 * w * ((ok ? 1 : 0) - s.m);
@@ -906,22 +973,39 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     const t = (_a2 = L.tally)[id] || (_a2[id] = { n: 0, ok: 0 });
     t.n += w;
     if (ok) t.ok += w;
+    if (o.w == null || o.w >= 0.5) noteResult(ok);
   }
-  function penalize(id, w = 0.35, seen) {
+  function noteResult(ok) {
+    L.recent.push(ok);
+    if (L.recent.length > 4) L.recent.shift();
+    if (!L.tired && L.q >= 6 && L.recent.length === 4 && L.recent.filter((x) => !x).length >= 3) {
+      L.tired = true;
+      logEvent({ tired: true });
+    }
+  }
+  function penalize(id, w = 0.35, seen, target) {
     var _a2;
     if (seen) {
       if (seen.has(id)) return;
       seen.add(id);
     }
+    if (target) {
+      const key = target < id ? target + "|" + id : id + "|" + target;
+      P.confuse[key] = (P.confuse[key] || 0) + 1;
+    }
     const s = S(id);
     if (!s.intro) return;
-    s.m += 0.25 * w * (0 - s.m);
+    s.m += 0.25 * w * (L.tired ? 0.5 : 1) * (0 - s.m);
     const t = (_a2 = L.tally)[id] || (_a2[id] = { n: 0, ok: 0 });
     t.n += w;
   }
+  const pairCount = (a, b) => (P.confuse[a < b ? a + "|" + b : b + "|" + a] || 0) + (CONFUSE.has(a + "|" + b) ? 2 : 0);
+  const STUCK = 20;
   function canIntroduce() {
     const ids = introduced();
-    return ids.filter((id) => S(id).m < 0.6).length <= 1 && ids.every((id) => S(id).n >= 6);
+    const shaky = ids.filter((id) => S(id).m < 0.6 && S(id).n < STUCK).length;
+    const learning = ids.filter((id) => !isKnown(S(id))).length;
+    return shaky <= 1 && learning < 4 && ids.every((id) => S(id).n >= 6);
   }
   function nextLocked() {
     const singlesDone = CURRICULUM.filter((c) => c.kind === 1).every((c) => isKnown(S(c.id)));
@@ -939,29 +1023,40 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       const nx = nextLocked();
       if (nx && canIntroduce()) newOnes.push(nx.id);
     }
+    const now = Date.now();
     newOnes.forEach((id) => {
-      S(id).intro = true;
-    });
-    const pool = introduced(), now = Date.now();
-    const scored = pool.map((id) => {
       const s = S(id);
-      let p = (1 - s.m) * 60;
+      s.intro = true;
+      s.st = s.st || 0.01;
+      s.last = s.last || now;
+      s.due = now;
+    });
+    const pool = introduced();
+    const scored = pool.map((id) => {
+      const s = S(id), R = recall(s, now);
+      let p = (1 - s.m) * 60 + (1 - R) * 40;
       if (newOnes.includes(id)) p += 100;
-      if (s.due <= now) p += 25 + Math.min(20, (now - s.due) / 864e5 * 5);
-      if (isKnown(s)) p -= 30;
+      if (R < REVIEW_AT) p += 15;
       return { id, p: p + Math.random() * 8 };
     }).sort((a, b) => b.p - a.p);
     const focus = scored.slice(0, Math.min(3, pool.length)).map((x) => x.id);
-    return { newOnes, focus, review: pool.filter((id) => !focus.includes(id)), pool, tally: {}, last: null };
+    const plan = {};
+    newOnes.forEach((id, i) => [0, 2, 5, 9].forEach((q) => {
+      if (!plan[q + i]) plan[q + i] = id;
+    }));
+    return { newOnes, focus, review: pool.filter((id) => !focus.includes(id)), pool, tally: {}, last: null, q: 0, plan, recent: [], tired: false };
   }
   function applyLesson() {
     const now = Date.now();
     for (const [id, t] of Object.entries(L.tally)) {
       if (t.n < 1) continue;
       const s = S(id), acc = t.ok / t.n;
-      if (acc >= 0.75) s.box = Math.min(5, s.box + 1);
-      else if (acc < 0.5) s.box = Math.max(0, s.box - 1);
-      s.due = now + INTERVALS[s.box];
+      s.st = s.st || 0.01;
+      const gap = Math.max(0, now - (s.last || now)) / DAY, R = recall(s, now);
+      if (acc >= 0.75) s.st = Math.min(120, s.st + Math.max(s.st, gap) * (1.2 + 2.5 * (1 - R)));
+      else if (acc < 0.5) s.st = Math.max(0.01, s.st * 0.4);
+      s.last = now;
+      s.due = reviewAt(s);
     }
   }
   function weightedPick(ids, wf) {
@@ -974,15 +1069,28 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     return ids[ids.length - 1];
   }
   function pickTarget() {
-    const c = L.review.length && Math.random() < 0.25 ? L.review : L.focus;
-    const id = weightedPick(c, (x) => (1.25 - S(x).m) * (x === L.last ? 0.15 : 1) * (L.newOnes.includes(x) ? 1.6 : 1));
+    const q = L.q++;
+    let id = L.plan[q];
+    if (!id || !L.pool.includes(id)) {
+      const c = L.review.length && Math.random() < 0.25 ? L.review : L.focus;
+      const waiting = (x) => L.newOnes.includes(x) && Object.keys(L.plan).some((k) => +k > q && L.plan[k] === x);
+      const cand = c.filter((x) => !waiting(x));
+      id = weightedPick(cand.length ? cand : c, (x) => (1.25 - S(x).m) * (x === L.last ? 0.15 : 1));
+    }
     L.last = id;
     return id;
   }
   function distractors(target, k) {
-    const T = byId[target], res = [];
-    const ok = (id) => id !== target && byId[id].g !== T.g && !res.some((r) => byId[r].g === byId[id].g) && !(CONFUSE.has(target + "|" + id) && !(isKnown(S(target)) && isKnown(S(id))));
-    const cands = L.pool.map((id) => ({ id, s: Math.random() + (isKnown(S(id)) ? 0.5 : 0) + (L.focus.includes(id) ? 0.3 : 0) })).sort((a, b) => b.s - a.s).map((x) => x.id);
+    const T = byId[target], res = [], isNew = S(target).n < 4;
+    const solid = (id) => S(id).m >= 0.6;
+    const ok = (id) => id !== target && byId[id].g !== T.g && !res.some((r) => byId[r].g === byId[id].g) && !(pairCount(target, id) >= 2 && !(solid(target) && solid(id)));
+    const cands = L.pool.map((id) => {
+      const s = S(id);
+      let sc = Math.random() + (isKnown(s) ? 0.5 : 0) + (L.focus.includes(id) ? 0.3 : 0);
+      if (isNew) sc += s.m * 2;
+      if (pairCount(target, id) >= 1 && solid(target) && solid(id)) sc += 1.2;
+      return { id, sc };
+    }).sort((a, b) => b.sc - a.sc).map((x) => x.id);
     for (const id of cands) {
       if (res.length >= k) break;
       if (ok(id)) res.push(id);
@@ -1188,6 +1296,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   const praise = (T) => Voice.say("".concat(pick(PRAISE), " ").concat(snd(T), "!"));
   function choose(items, target, askText, onWrong) {
     const T = byId[target];
+    const opts = items.map((i) => i.dataset.id), shownAt = performance.now();
     return new Promise((resolve) => {
       let misses = 0, idles = 0, done = false, t;
       const wrongSeen = /* @__PURE__ */ new Set();
@@ -1210,11 +1319,12 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
           e.stopPropagation();
           if (done || !live()) return;
           arm();
-          const id = it.dataset.id;
+          const id = it.dataset.id, rt = Math.round(reactionMs(shownAt)), first = misses === 0;
+          logEvent({ tgt: target, pick: id, opts, ok: id === target, try: misses + 1, rt, idles });
           if (id === target) {
             done = true;
             clearTimeout(t);
-            record(target, misses === 0);
+            record(target, first, { k: opts.length, speed: speedCredit(rt, idles) });
             items.forEach((i) => {
               i.onpointerdown = null;
               i.classList.remove("hint");
@@ -1223,7 +1333,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
             resolve(it);
           } else {
             misses++;
-            penalize(id, 0.35, wrongSeen);
+            penalize(id, 0.35, wrongSeen, first ? target : null);
             wobble(it);
             onWrong == null ? void 0 : onWrong(it);
             wrong("That one says ".concat(snd(byId[id]), ". Find ").concat(snd(T), "!"));
@@ -1294,7 +1404,12 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     const spots = shuffle([[36, 56], [64, 56], [33, 76], [67, 76], [43, 89], [57, 89], [50, 48]]);
     const pens = ids.map((id, i) => {
       const d = obj("peng", SVG.peng, spots[i][0], spots[i][1], 8);
-      glyph(d, id);
+      const g = glyph(d, id);
+      d._pic = S(id).n >= 6;
+      if (d._pic) {
+        g.textContent = byId[id].pic;
+        g.classList.add("picg");
+      }
       d._home = spots[i];
       d._miss = 0;
       d.style.zIndex = Math.round(spots[i][1]);
@@ -1337,9 +1452,10 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
           const d = carry, D = byId[d.dataset.id], pool = g.o;
           carry = null;
           d.classList.remove("carried", "walk");
+          logEvent({ tgt: D.id, pick: pool.dataset.id, opts: pools.map((p) => p.dataset.id), ok: pool.dataset.id === D.id, try: d._miss + 1, mode: d._pic ? "picture" : "letter" });
           if (pool.dataset.id === d.dataset.id) {
             d._in = true;
-            record(D.id, d._miss === 0, 0.5);
+            record(D.id, d._miss === 0, d._pic ? { k: 2 } : { k: 2, w: 0.15 });
             sfx.good();
             d.classList.add("swim");
             d.style.zIndex = 4;
@@ -1354,7 +1470,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
             } else lastPrompt = "Tap another penguin!";
           } else {
             d._miss++;
-            penalize(pool.dataset.id, 0.2);
+            if (d._pic) penalize(pool.dataset.id, 0.35, null, d._miss === 1 ? D.id : null);
             flyTo(d, d._home[0], d._home[1], 600, 10);
             wrong("Oops! This penguin says ".concat(snd(D), ". Find the ").concat(snd(D), " pool!"));
             if (d._miss >= 2) pools.forEach((p) => p._sign.classList.toggle("hint", p.dataset.id === D.id));
@@ -1528,6 +1644,8 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       await new Promise((res) => {
         let found = 0, miss = 0, totalMiss = 0, idles = 0, t;
         const wrongSeen = /* @__PURE__ */ new Set();
+        const opts = Array.from(new Set(ids));
+        let since = performance.now();
         const hint = () => eggs.forEach((e) => e.classList.toggle("hint", e.dataset.id === target && !e._got));
         const arm = () => {
           clearTimeout(t);
@@ -1547,12 +1665,16 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
             if (e._got || !live()) return;
             arm();
             if (e.dataset.id === target) {
+              const rt = Math.round(reactionMs(since));
+              logEvent({ tgt: target, pick: target, opts, ok: true, try: miss + 1, rt, idles });
               e._got = true;
               e.classList.remove("hint");
-              record(target, miss === 0);
+              record(target, miss === 0, { k: opts.length, speed: speedCredit(rt, idles) });
               miss = 0;
               found++;
               sfx.good();
+              since = performance.now();
+              idles = 0;
               const c = got.length;
               got.push(e);
               e.style.zIndex = 3;
@@ -1568,9 +1690,10 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
                 setTimeout(res, 1e3);
               }
             } else {
+              logEvent({ tgt: target, pick: e.dataset.id, opts, ok: false, try: miss + 1, rt: Math.round(reactionMs(since)), idles });
+              penalize(e.dataset.id, 0.35, wrongSeen, miss === 0 ? target : null);
               miss++;
               totalMiss++;
-              penalize(e.dataset.id, 0.35, wrongSeen);
               wobble(e);
               wrong("That egg says ".concat(snd(byId[e.dataset.id]), ". Find ").concat(snd(T), "!"));
               if (totalMiss >= 2) hint();
@@ -1716,8 +1839,10 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     showScreen("game");
     renderDots();
     try {
+      logEvent({ lesson: "start", newLetters: L.newOnes, focus: L.focus });
       for (const id of L.newOnes) await introSound(id);
       const g = await pickGame();
+      L.game = g;
       while (L.done < L.total) {
         try {
           await GAMES[g]();
@@ -1728,7 +1853,9 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
         L.done++;
         renderDots();
         P.lastGame = g;
+        if (L.tired && L.done < L.total) break;
       }
+      logEvent({ lesson: "end", rounds: L.done, tired: L.tired });
       await reward();
     } catch (e) {
       if (e !== ABORT) console.error(e);
@@ -1887,6 +2014,15 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     const h = d / 36e5;
     return h < 1 ? "in ".concat(Math.ceil(d / 6e4), " min") : h < 48 ? "in ".concat(Math.round(h), " h") : "in ".concat(Math.round(h / 24), " days");
   }
+  function fmtDays(d) {
+    if (!d) return "–";
+    const h = d * 24;
+    return h < 1 ? Math.max(1, Math.round(h * 60)) + " min" : h < 36 ? Math.round(h) + " h" : Math.round(d) + " days";
+  }
+  function mixups(id) {
+    const out = Object.keys(P.confuse).filter((k) => k.split("|").indexOf(id) !== -1).map((k) => [k.split("|").filter((x) => x !== id)[0], P.confuse[k]]).sort((a, b) => b[1] - a[1]).slice(0, 2);
+    return out.length ? out.map(([x, n]) => x + " (" + n + "×)").join(", ") : "–";
+  }
   function status(s) {
     if (!s.intro) return ["lock", "Not yet"];
     if (isKnown(s)) return ["known", "Knows it"];
@@ -1901,9 +2037,9 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     const voiceOpts = [["airy", "Claude voice: Airy"], ["buttery", "Claude voice: Buttery"], ["rounded", "Claude voice: Rounded"], ["glassy", "Claude voice: Glassy"]];
     const rows = CURRICULUM.map((c) => {
       const s = S(c.id), [cls, lab] = status(s);
-      return '<tr><td class="g">'.concat(c.id, "</td><td>").concat(c.pic, " ").concat(c.word, '</td><td><span class="chip ').concat(cls, '">').concat(lab, '</span></td><td><div class="bar"><i style="width:').concat(Math.round(s.m * 100), '%"></i></div></td><td>').concat(s.ok, "/").concat(s.n, "</td><td>").concat(s.intro ? s.box : "–", "</td><td>").concat(s.intro && s.n ? ago(s.due) : "–", '</td><td><button class="btn sm" data-hear="').concat(c.id, '">Hear</button> ').concat(isKnown(s) ? "" : '<button class="btn sm" data-know="'.concat(c.id, '">She knows it</button>'), "</td></tr>");
+      return '<tr><td class="g">'.concat(c.id, "</td><td>").concat(c.pic, " ").concat(c.word, '</td><td><span class="chip ').concat(cls, '">').concat(lab, '</span></td><td><div class="bar"><i style="width:').concat(Math.round(s.m * 100), '%"></i></div></td><td>').concat(s.ok, "/").concat(s.n, "</td><td>").concat(s.intro ? fmtDays(s.st) : "–", "</td><td>").concat(s.intro && s.n ? ago(s.due) : "–", "</td><td>").concat(mixups(c.id), '</td><td><button class="btn sm" data-hear="').concat(c.id, '">Hear</button> ').concat(isKnown(s) ? "" : '<button class="btn sm" data-know="'.concat(c.id, '">She knows it</button>'), "</td></tr>");
     }).join("");
-    pn.innerHTML = '<div class="pp" role="dialog" aria-label="Grown-ups">\n    <header><h2>Grown-ups</h2><button class="btn primary" id="ppDone">Back to the zoo</button></header>\n    <p class="sum">'.concat(P.lessons, " lessons played · ").concat(ids.length, " sounds introduced · ").concat(known, " known. ").concat(nx ? "Next new sound: <b>".concat(nx.id, "</b> (").concat(nx.word, ").") : ids.length < CURRICULUM.length ? "Two-letter sounds unlock once all 26 single letters are known." : "Every sound is unlocked.", '</p>\n    <h3>Settings</h3>\n    <div class="sets">\n      <label for="setVoice">Voice<select id="setVoice"><option value="natasha">Our recorded voice (built in)</option><option value="device">This device\'s voice</option>').concat(Voice.tts ? voiceOpts.map(([v, l]) => '<option value="'.concat(v, '">').concat(l, "</option>")).join("") : "", '</select></label>\n      <label for="setDev">Device voice<select id="setDev"><option value="">Best Australian female (auto)</option></select></label>\n      <label for="setRate">Speaking speed<input id="setRate" type="range" min="0.7" max="1.1" step="0.05"></label>\n      <label for="setPer">Questions per game<select id="setPer">').concat([3, 4, 5, 6].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n      <label for="setGames">Rounds per lesson<select id="setGames">').concat([2, 3, 4, 5].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n    </div>\n    <p><button class="btn sm" id="testVoice">Test the voice</button> <span id="voiceNote" class="how"></span></p>\n    <p class="how">Version: <b>').concat(BUILD === "dev" ? "Claude page" : BUILD, '</b> <button class="btn sm" id="getLatest">Get the latest version</button></p>\n    <h3>Saving</h3>\n    <div id="syncBox"></div>\n    <h3>Her sounds</h3>\n    <div class="tbl"><table><thead><tr><th>Sound</th><th>Keyword</th><th>Status</th><th>Mastery</th><th>Right first time</th><th>Level</th><th>Next review</th><th></th></tr></thead><tbody>').concat(rows, '</tbody></table></div>\n    <h3>How it decides what to teach</h3>\n    <p class="how">Every answer updates a mastery score for that sound; only the first tap of each question counts. A wrong pick also lowers the score of the letter she picked a little (picking "a" when asked for "s" suggests she isn\'t sure of "a" either). Each lesson focuses on the three sounds that most need work (new, shaky or due for review) and mixes in sounds she already knows. Sounds she gets right climb levels and come back less often: 5 minutes, 4 hours, 1 day, 3 days, then a week. A new sound arrives only when every sound so far has been tried at least 6 times and no more than one is still shaky. Two-letter sounds (sh, ch, ee…) wait until all 26 single letters are known. Progress is saved on this device').concat(cloudRef ? " and to your Claude account, so it follows you between devices" : Sync.off ? "" : " and on our server, so every device that plays shares it", '.</p>\n    <h3>Start again</h3>\n    <p><button class="btn danger" id="reset">Erase all progress</button></p>\n  </div>');
+    pn.innerHTML = '<div class="pp" role="dialog" aria-label="Grown-ups">\n    <header><h2>Grown-ups</h2><button class="btn primary" id="ppDone">Back to the zoo</button></header>\n    <p class="sum">'.concat(P.lessons, " lessons played · ").concat(ids.length, " sounds introduced · ").concat(known, " known. ").concat(nx ? "Next new sound: <b>".concat(nx.id, "</b> (").concat(nx.word, ").") : ids.length < CURRICULUM.length ? "Two-letter sounds unlock once all 26 single letters are known." : "Every sound is unlocked.", '</p>\n    <h3>Settings</h3>\n    <div class="sets">\n      <label for="setVoice">Voice<select id="setVoice"><option value="natasha">Our recorded voice (built in)</option><option value="device">This device\'s voice</option>').concat(Voice.tts ? voiceOpts.map(([v, l]) => '<option value="'.concat(v, '">').concat(l, "</option>")).join("") : "", '</select></label>\n      <label for="setDev">Device voice<select id="setDev"><option value="">Best Australian female (auto)</option></select></label>\n      <label for="setRate">Speaking speed<input id="setRate" type="range" min="0.7" max="1.1" step="0.05"></label>\n      <label for="setPer">Questions per game<select id="setPer">').concat([3, 4, 5, 6].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n      <label for="setGames">Rounds per lesson<select id="setGames">').concat([2, 3, 4, 5].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n    </div>\n    <p><button class="btn sm" id="testVoice">Test the voice</button> <span id="voiceNote" class="how"></span></p>\n    <p class="how">Version: <b>').concat(BUILD === "dev" ? "Claude page" : BUILD, '</b> <button class="btn sm" id="getLatest">Get the latest version</button></p>\n    <h3>Saving</h3>\n    <div id="syncBox"></div>\n    <h3>Her sounds</h3>\n    <div class="tbl"><table><thead><tr><th>Sound</th><th>Keyword</th><th>Status</th><th>Mastery</th><th>Right first time</th><th>Memory lasts</th><th>Next review</th><th>Mixed up with</th><th></th></tr></thead><tbody>').concat(rows, '</tbody></table></div>\n    <h3>How it decides what to teach</h3>\n    <p class="how">Only the first tap of each question counts, and how much it counts depends on the question: a right answer from 2 choices could be a lucky guess, so it counts less than one from 4, and a quick tap counts more than a slow one or one after the question was repeated. A wrong pick also lowers the letter she picked a little, and the game remembers which letters she mixes up: it keeps them apart while either is shaky, then puts them side by side once both are fairly solid.</p><p class="how">Each letter has a memory strength (the "Memory lasts" column). Remembering a letter after a gap makes it stronger, and more so the longer the gap; a poor lesson weakens it. Letters come back for review just before she\'d likely forget them. Each lesson focuses on the three letters that most need work (new, shaky or fading). A new letter comes back after 1, 3 and 6 questions, next to letters she knows well. If mistakes pile up late in a lesson, it finishes early with the celebration, and those tired mistakes count less.</p><p class="how">In the penguin game each penguin shows its letter while the letter is new (that\'s only shape matching, so it barely counts). After 6 tries it shows the picture instead (🐍), so she matches the penguin\'s sound to a pool\'s letter, which counts fully.</p><p class="how">A new letter arrives when every letter so far has had 6 tries, no more than one is shaky, and fewer than 4 are still being learned. A letter still shaky after 20 tries stops holding new ones back. Two-letter sounds (sh, ch, ee…) wait until all 26 single letters are known. Every answer is also logged on our server so the game can be tuned. Progress is saved on this device').concat(cloudRef ? " and to your Claude account, so it follows you between devices" : Sync.off ? "" : " and on our server, so every device that plays shares it", '.</p>\n    <h3>Start again</h3>\n    <p><button class="btn danger" id="reset">Erase all progress</button></p>\n  </div>');
     const sv = $("#setVoice");
     sv.value = P.settings.voice;
     if (!sv.value) sv.value = "natasha";
@@ -1977,8 +2113,9 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
         s.m = Math.max(s.m, 0.9);
         s.n = Math.max(s.n, 8);
         s.ok = Math.max(s.ok, 7);
-        s.box = Math.max(s.box, 3);
-        s.due = Date.now() + INTERVALS[3];
+        s.st = Math.max(s.st || 0, 3);
+        s.last = Date.now();
+        s.due = reviewAt(s);
         save();
         openParent();
       };
