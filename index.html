@@ -30,6 +30,10 @@ body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-seri
    on squarer screens the sky grows above it (--ex is that extra height). fit() sets the exact sizes in px. */
 #stage{position:relative;overflow:hidden;background:#7fd0ff;background:linear-gradient(#7fd0ff 50%,#5db546 50%);font-size:calc(var(--u)*1.6);touch-action:none;width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(min(100vw,calc(100vh*16/9))*.75));--u:calc(min(100vw,calc(100vh*16/9))/100);--ex:calc(min(100vh,calc(min(100vw,calc(100vh*16/9))*.75)) - min(100vw,calc(100vh*16/9))*.5625)}
 @supports (height:100dvh){#stage{width:min(100vw,calc(100dvh*16/9));height:min(100dvh,calc(min(100vw,calc(100dvh*16/9))*.75));--u:calc(min(100vw,calc(100dvh*16/9))/100);--ex:calc(min(100dvh,calc(min(100vw,calc(100dvh*16/9))*.75)) - min(100vw,calc(100dvh*16/9))*.5625)}}
+/* --sat: room for the iPad's clock bar, which a home-screen app draws over the top of the page */
+#stage{--sat:0px;--sat:env(safe-area-inset-top,0px)}
+.standalone #stage{--sat:20px;--sat:max(20px,env(safe-area-inset-top,0px))}
+.standalone,.standalone body{background:#5db546;background:linear-gradient(#7fd0ff 50%,#5db546 50%)}
 #stage.framed{border-radius:calc(var(--u)*1);box-shadow:0 10px 40px #0006}
 #err{position:fixed;left:16px;right:16px;bottom:16px;z-index:200;background:#fff;color:#2b2340;border:3px solid #e2543a;border-radius:12px;padding:12px 16px;font:15px/1.4 system-ui,sans-serif;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
 .screen{position:absolute;top:0;right:0;bottom:0;left:0}
@@ -84,7 +88,7 @@ body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-seri
 .conf{position:absolute;width:calc(var(--u)*1);height:calc(var(--u)*1.6);border-radius:2px;z-index:45;pointer-events:none}
 .heart{position:absolute;font-size:calc(var(--u)*4);z-index:45;animation:floatUp 1.8s ease-out forwards;pointer-events:none}
 /* HUD */
-#hud{position:absolute;top:0;top:env(safe-area-inset-top,0px);left:0;right:0;height:calc(var(--u)*8);display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--u)*1.6);z-index:60;pointer-events:none}
+#hud{position:absolute;top:0;top:var(--sat,0px);left:0;right:0;height:calc(var(--u)*8);display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--u)*1.6);z-index:60;pointer-events:none}
 #hud .side{display:flex;align-items:center;pointer-events:auto;min-width:calc(var(--u)*14)}
 #hud .side.r{justify-content:flex-end}
 #hud .side>*+*{margin-left:calc(var(--u)*1.2)}
@@ -126,9 +130,9 @@ body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-seri
 .dot+.dot{margin-left:calc(var(--u)*1)}
 .dot{width:calc(var(--u)*2.6);height:calc(var(--u)*2.6);border-radius:50%;background:#ffffff80;border:calc(var(--u)*.35) solid #fff}
 .dot.on{background:var(--sun)}
-#cap{position:absolute;top:calc(var(--u)*7.6);top:calc(var(--u)*7.6 + env(safe-area-inset-top,0px) - var(--ex,0px));left:0;right:0;margin:0 auto;width:-webkit-fit-content;width:fit-content;background:#ffffffe8;border-radius:99px;padding:.25em 1em;font-size:calc(var(--u)*1.5);z-index:55;max-width:60%;text-align:center;pointer-events:none;color:var(--ink)}
+#cap{position:absolute;top:calc(var(--u)*7.6);top:calc(var(--u)*7.6 + var(--sat,0px) - var(--ex,0px));left:0;right:0;margin:0 auto;width:-webkit-fit-content;width:fit-content;background:#ffffffe8;border-radius:99px;padding:.25em 1em;font-size:calc(var(--u)*1.5);z-index:55;max-width:60%;text-align:center;pointer-events:none;color:var(--ink)}
 /* home */
-.title{position:absolute;left:3.5%;top:5%;top:calc(var(--u)*2.6 + env(safe-area-inset-top,0px) - var(--ex,0px));z-index:5;pointer-events:none}
+.title{position:absolute;left:3.5%;top:5%;top:calc(var(--u)*2.6 + var(--sat,0px) - var(--ex,0px));z-index:5;pointer-events:none}
 .title h1{margin:0;font:700 calc(var(--u)*5.6)/1 Fredoka,sans-serif;color:#fff;-webkit-text-stroke:calc(var(--u)*.55) var(--ink);paint-order:stroke fill;letter-spacing:-.01em}
 .title p{margin:calc(var(--u)*.8) 0 0;font:600 calc(var(--u)*1.9)/1.2 Fredoka,sans-serif;color:var(--ink);background:#ffffffd0;display:inline-block;padding:.2em .7em;border-radius:99px}
 .node{position:absolute;width:calc(var(--u)*6.5);height:calc(var(--u)*6.5);margin:calc(var(--u)*-3.25) 0 0 calc(var(--u)*-3.25);border-radius:50%;display:grid;place-items:center;font:700 calc(var(--u)*2.4)/1 Fredoka,sans-serif;z-index:4;border:calc(var(--u)*.5) solid #fff;box-shadow:0 calc(var(--u)*.5) 0 #0003}
@@ -232,7 +236,9 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     return e;
   };
   const LEGACY = /[?&]legacy\b/.test(location.search);
-  const BUILD = "05 Dec 2026, 19:23";
+  const STANDALONE = !!navigator.standalone || /[?&]standalone\b/.test(location.search);
+  if (STANDALONE) document.documentElement.classList.add("standalone");
+  const BUILD = "05 Dec 2026, 19:26";
   if (!window.PointerEvent || LEGACY) {
     const fire = (type, ev) => {
       const pt = ev.changedTouches && ev.changedTouches[0] || ev;
@@ -2404,7 +2410,15 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     };
   }
   function fit() {
-    const w = innerWidth, h = innerHeight;
+    let w = innerWidth, h = innerHeight;
+    if (STANDALONE && screen.width > 0 && screen.height > 0) {
+      const big = Math.max(screen.width, screen.height), small = Math.min(screen.width, screen.height);
+      const sw = w >= h ? big : small, sh = w >= h ? small : big;
+      if (sw >= w && sh >= h && sw - w <= 40 && sh - h <= 40) {
+        w = sw;
+        h = sh;
+      }
+    }
     $("#turn").hidden = !(w > 0 && h > w * 1.05);
     if (!(w > 0 && h > 0)) return;
     $("#wrap").style.height = h + "px";
