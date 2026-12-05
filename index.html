@@ -26,13 +26,16 @@
 html,body{height:100%;margin:0}
 body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #wrap{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center}
-#stage{position:relative;overflow:hidden;background:#bfe9ff;border-radius:calc(var(--u)*1);box-shadow:0 10px 40px #0006;font-size:calc(var(--u)*1.6);touch-action:none;width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16));--u:calc(min(100vw,calc(100vh*16/9))/100)}
-/* A screen squarer than the game (iPad): the spare space above and below carries on the sky and the grass. */
-@media (max-aspect-ratio:16/9){body{background:#5db546;background:linear-gradient(#7fd0ff 50%,#5db546 50%)}#stage{border-radius:0;box-shadow:none}}
-@supports (height:100dvh){#stage{width:min(100vw,calc(100dvh*16/9));height:min(100dvh,calc(100vw*9/16));--u:calc(min(100vw,calc(100dvh*16/9))/100)}}
+/* The stage fills any screen from 4:3 (iPad) to 16:9. The play area (#home, #game) is a 16:9 strip along the bottom;
+   on squarer screens the sky grows above it (--ex is that extra height). fit() sets the exact sizes in px. */
+#stage{position:relative;overflow:hidden;background:#7fd0ff;background:linear-gradient(#7fd0ff 50%,#5db546 50%);font-size:calc(var(--u)*1.6);touch-action:none;width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(min(100vw,calc(100vh*16/9))*.75));--u:calc(min(100vw,calc(100vh*16/9))/100);--ex:calc(min(100vh,calc(min(100vw,calc(100vh*16/9))*.75)) - min(100vw,calc(100vh*16/9))*.5625)}
+@supports (height:100dvh){#stage{width:min(100vw,calc(100dvh*16/9));height:min(100dvh,calc(min(100vw,calc(100dvh*16/9))*.75));--u:calc(min(100vw,calc(100dvh*16/9))/100);--ex:calc(min(100dvh,calc(min(100vw,calc(100dvh*16/9))*.75)) - min(100vw,calc(100dvh*16/9))*.5625)}}
+#stage.framed{border-radius:calc(var(--u)*1);box-shadow:0 10px 40px #0006}
 #err{position:fixed;left:16px;right:16px;bottom:16px;z-index:200;background:#fff;color:#2b2340;border:3px solid #e2543a;border-radius:12px;padding:12px 16px;font:15px/1.4 system-ui,sans-serif;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
 .screen{position:absolute;top:0;right:0;bottom:0;left:0}
 .bg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block}
+#home,#game{top:auto;height:calc(var(--u)*56.25)}
+.bg.sky{top:auto;height:calc(100% + var(--ex,0px))}
 /* centred with negative margins set in obj(); older iPads (iOS 12) have no CSS translate property */
 .obj{position:absolute;z-index:3;cursor:pointer}
 .obj>svg{display:block;width:100%;height:auto;overflow:visible;pointer-events:none}
@@ -81,7 +84,7 @@ body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-seri
 .conf{position:absolute;width:calc(var(--u)*1);height:calc(var(--u)*1.6);border-radius:2px;z-index:45;pointer-events:none}
 .heart{position:absolute;font-size:calc(var(--u)*4);z-index:45;animation:floatUp 1.8s ease-out forwards;pointer-events:none}
 /* HUD */
-#hud{position:absolute;top:0;left:0;right:0;height:calc(var(--u)*8);display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--u)*1.6);z-index:60;pointer-events:none}
+#hud{position:absolute;top:0;top:env(safe-area-inset-top,0px);left:0;right:0;height:calc(var(--u)*8);display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--u)*1.6);z-index:60;pointer-events:none}
 #hud .side{display:flex;align-items:center;pointer-events:auto;min-width:calc(var(--u)*14)}
 #hud .side.r{justify-content:flex-end}
 #hud .side>*+*{margin-left:calc(var(--u)*1.2)}
@@ -123,9 +126,9 @@ body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-seri
 .dot+.dot{margin-left:calc(var(--u)*1)}
 .dot{width:calc(var(--u)*2.6);height:calc(var(--u)*2.6);border-radius:50%;background:#ffffff80;border:calc(var(--u)*.35) solid #fff}
 .dot.on{background:var(--sun)}
-#cap{position:absolute;top:calc(var(--u)*7.6);left:0;right:0;margin:0 auto;width:-webkit-fit-content;width:fit-content;background:#ffffffe8;border-radius:99px;padding:.25em 1em;font-size:calc(var(--u)*1.5);z-index:55;max-width:60%;text-align:center;pointer-events:none;color:var(--ink)}
+#cap{position:absolute;top:calc(var(--u)*7.6);top:calc(var(--u)*7.6 + env(safe-area-inset-top,0px) - var(--ex,0px));left:0;right:0;margin:0 auto;width:-webkit-fit-content;width:fit-content;background:#ffffffe8;border-radius:99px;padding:.25em 1em;font-size:calc(var(--u)*1.5);z-index:55;max-width:60%;text-align:center;pointer-events:none;color:var(--ink)}
 /* home */
-.title{position:absolute;left:3.5%;top:5%;z-index:5;pointer-events:none}
+.title{position:absolute;left:3.5%;top:5%;top:calc(var(--u)*2.6 + env(safe-area-inset-top,0px) - var(--ex,0px));z-index:5;pointer-events:none}
 .title h1{margin:0;font:700 calc(var(--u)*5.6)/1 Fredoka,sans-serif;color:#fff;-webkit-text-stroke:calc(var(--u)*.55) var(--ink);paint-order:stroke fill;letter-spacing:-.01em}
 .title p{margin:calc(var(--u)*.8) 0 0;font:600 calc(var(--u)*1.9)/1.2 Fredoka,sans-serif;color:var(--ink);background:#ffffffd0;display:inline-block;padding:.2em .7em;border-radius:99px}
 .node{position:absolute;width:calc(var(--u)*6.5);height:calc(var(--u)*6.5);margin:calc(var(--u)*-3.25) 0 0 calc(var(--u)*-3.25);border-radius:50%;display:grid;place-items:center;font:700 calc(var(--u)*2.4)/1 Fredoka,sans-serif;z-index:4;border:calc(var(--u)*.5) solid #fff;box-shadow:0 calc(var(--u)*.5) 0 #0003}
@@ -229,7 +232,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     return e;
   };
   const LEGACY = /[?&]legacy\b/.test(location.search);
-  const BUILD = "05 Dec 2026, 19:17";
+  const BUILD = "05 Dec 2026, 19:23";
   if (!window.PointerEvent || LEGACY) {
     const fire = (type, ev) => {
       const pt = ev.changedTouches && ev.changedTouches[0] || ev;
@@ -1245,7 +1248,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   }
   let sceneN = 0;
   function scene(kind) {
-    let s = '<svg class="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0ff"/><stop offset="1" stop-color="#dcf4ff"/></linearGradient><linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fd0f5"/><stop offset="1" stop-color="#2b8fd6"/></linearGradient><linearGradient id="gGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93da66"/><stop offset="1" stop-color="#5db546"/></linearGradient></defs><rect width="1600" height="900" fill="url(#gSky)"/><g class="toy toy-sun"><circle cx="1460" cy="110" r="120" fill="#fff6c2" opacity=".55"/><circle cx="1460" cy="110" r="70" fill="#ffd23f"/></g>'.concat(cloud(170, 90, 1)).concat(cloud(700, 60, 0.75)).concat(cloud(1080, 150, 0.55));
+    let s = '<svg class="bg sky" viewBox="0 -300 1600 1200" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0ff"/><stop offset="1" stop-color="#dcf4ff"/></linearGradient><linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fd0f5"/><stop offset="1" stop-color="#2b8fd6"/></linearGradient><linearGradient id="gGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93da66"/><stop offset="1" stop-color="#5db546"/></linearGradient></defs><rect y="-300" width="1600" height="1200" fill="url(#gSky)"/><g class="toy toy-sun"><circle cx="1460" cy="110" r="120" fill="#fff6c2" opacity=".55"/><circle cx="1460" cy="110" r="70" fill="#ffd23f"/></g>'.concat(cloud(170, 90, 1)).concat(cloud(700, 60, 0.75)).concat(cloud(1080, 150, 0.55)).concat(cloud(820, -215, 0.7)).concat(cloud(330, -75, 0.5));
     if (kind === "pond") {
       s += '<path d="M0 250C300 190 600 230 900 220S1400 190 1600 230V900H0Z" fill="#b9e68f"/><path d="M0 290C400 260 1200 260 1600 290V900H0Z" fill="#7cc95a"/><path d="M-40 320C400 290 1200 290 1640 320V940H-40Z" fill="url(#gWater)"/>';
       for (let i = 0; i < 9; i++) s += '<ellipse cx="'.concat((i * 197 + 90) % 1600, '" cy="').concat(380 + i * 131 % 460, '" rx="').concat(50 + i % 3 * 20, '" ry="7" fill="none" stroke="#fff" stroke-width="4" opacity=".35"/>');
@@ -1414,11 +1417,11 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     } else if (t.classList.contains("toy-tree")) {
       t.animate([0, -8, 8, -6, 6, -3, 0].map((x) => ({ transform: "translate(".concat(x, "px,0px)") })), { duration: 600 });
       noise(0.3, 0.15, 3e3);
-      const r = $("#stage").getBoundingClientRect(), b = el("div", "spark", "🐦");
+      const host = screenName === "home" ? $("#home") : $("#layer"), r = host.getBoundingClientRect(), b = el("div", "spark", "🐦");
       b.style.left = (e.clientX - r.left) / r.width * 100 + "%";
       b.style.top = (e.clientY - r.top) / r.height * 100 + "%";
       b.style.fontSize = "calc(var(--u)*4)";
-      $("#layer").append(b);
+      host.append(b);
       b.animate([{ transform: "translate(0vw,0vw)", opacity: 1 }, { transform: "translate(18vw,-22vw)", opacity: 0 }], { duration: 1500, easing: "ease-in", fill: "forwards" });
       setTimeout(() => {
         b.remove();
@@ -2403,7 +2406,14 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   function fit() {
     const w = innerWidth, h = innerHeight;
     $("#turn").hidden = !(w > 0 && h > w * 1.05);
-    if (h > 0) $("#wrap").style.height = h + "px";
+    if (!(w > 0 && h > 0)) return;
+    $("#wrap").style.height = h + "px";
+    const W = Math.min(w, h * 16 / 9), H = Math.min(h, W * 0.75), st = $("#stage");
+    st.style.width = W + "px";
+    st.style.height = H + "px";
+    st.style.setProperty("--u", W / 100 + "px");
+    st.style.setProperty("--ex", Math.max(0, H - W * 0.5625) + "px");
+    st.classList.toggle("framed", W < w - 1 || H < h - 1);
   }
   function start(data) {
     var _a2, _b2, _c2;
