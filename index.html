@@ -202,7 +202,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     return e;
   };
   const LEGACY = /[?&]legacy\b/.test(location.search);
-  const BUILD = "05 Dec 2026, 18:02";
+  const BUILD = "05 Dec 2026, 18:04";
   if (!window.PointerEvent || LEGACY) {
     const fire = (type, ev) => {
       const pt = ev.changedTouches && ev.changedTouches[0] || ev;
@@ -366,6 +366,28 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     });
     return o;
   }
+  function mergeProgress(a, b) {
+    const A = normalize(JSON.parse(JSON.stringify(a))), B = normalize(JSON.parse(JSON.stringify(b)));
+    const out = (A.updatedAt || 0) >= (B.updatedAt || 0) ? A : B, other = out === A ? B : A;
+    out.lessons = Math.max(A.lessons, B.lessons);
+    if (other.stickers.length > out.stickers.length) out.stickers = other.stickers;
+    if (other.lastGame && !out.lastGame) out.lastGame = other.lastGame;
+    Object.keys(other.confuse).forEach((k) => {
+      out.confuse[k] = Math.max(out.confuse[k] || 0, other.confuse[k]);
+    });
+    Object.keys(other.sounds).forEach((id) => {
+      const x = out.sounds[id], y = other.sounds[id];
+      if (!y) return;
+      if (!x) {
+        out.sounds[id] = y;
+        return;
+      }
+      const pick2 = (x.n || 0) !== (y.n || 0) ? (x.n || 0) > (y.n || 0) ? x : y : (x.last || x.seen || 0) >= (y.last || y.seen || 0) ? x : y;
+      out.sounds[id] = Object.assign({}, pick2, { intro: !!(x.intro || y.intro) });
+    });
+    out.updatedAt = Math.max(A.updatedAt || 0, B.updatedAt || 0);
+    return out;
+  }
   function loadLocal() {
     try {
       return normalize(JSON.parse(localStorage.getItem(KEY)));
@@ -472,12 +494,19 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       this.lastSync = Date.now();
       refreshSync();
     },
-    adopt(d) {
-      if (!d || typeof d !== "object" || (d.updatedAt || 0) <= (P.updatedAt || 0)) return;
-      P = normalize(JSON.parse(JSON.stringify(d)));
-      saveLocal();
-      Voice.pickDevice();
-      if (screenName === "home" && !L) renderHome();
+    // Combine this device's progress with the server's (never just take the newer one: a fresh device that
+    // only started a lesson would otherwise wipe her real progress). Returns true if the server needs the result.
+    merge(d) {
+      const before = JSON.stringify(P), server = JSON.stringify(normalize(JSON.parse(JSON.stringify(d))));
+      const m = mergeProgress(P, d);
+      const serverNeeds = JSON.stringify({ ...m, updatedAt: 0 }) !== JSON.stringify({ ...JSON.parse(server), updatedAt: 0 });
+      P = m;
+      if (JSON.stringify(P) !== before) {
+        saveLocal();
+        Voice.pickDevice();
+        if (screenName === "home" && !L) renderHome();
+      }
+      return serverNeeds;
     },
     // Send the answer log in batches; each batch is dropped from the device only once the server has it.
     flushing: false,
@@ -506,8 +535,16 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       this.flushLog();
       if (L) return;
       const d = await this.get();
-      if (d && (d.updatedAt || 0) > (P.updatedAt || 0)) this.adopt(d);
-      else if (d !== void 0 && P.updatedAt && (!d || P.updatedAt > (d.updatedAt || 0))) this.push();
+      if (d === void 0) return;
+      if (!d) {
+        if (P.updatedAt) this.push();
+        return;
+      }
+      if (this.merge(d)) {
+        P.updatedAt = Date.now();
+        saveLocal();
+        this.push();
+      }
     },
     async push() {
       if (this.off || !P.updatedAt) return;
@@ -520,7 +557,11 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
         const r = await fetch(this.api(), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(P) });
         if (r.status === 409) {
           const d = await r.json();
-          if (!L) this.adopt(d);
+          if (this.merge(d)) {
+            P.updatedAt = Math.max(Date.now(), (d.updatedAt || 0) + 1);
+            saveLocal();
+            this.again = true;
+          }
         } else if (!r.ok) throw new Error("HTTP " + r.status);
         this.ok();
         this.flushLog();
