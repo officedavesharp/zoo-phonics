@@ -45,7 +45,7 @@ body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-seri
 .egg .glyph{top:50%;font-size:calc(var(--u)*3.8*var(--k))}
 .card{background:#fff;border-radius:calc(var(--u)*3);border:calc(var(--u)*.7) solid var(--sun);box-shadow:0 calc(var(--u)*.8) 0 #0002}
 .card .glyph{top:46%;font-size:calc(var(--u)*15*var(--k))}
-.card .pic{position:absolute;right:-8%;bottom:-8%;width:calc(var(--u)*8);height:calc(var(--u)*8);border-radius:50%;background:#fff;border:calc(var(--u)*.5) solid var(--sun);display:grid;place-items:center;font-size:calc(var(--u)*4.8)}
+.pictile .em{position:absolute;left:0;right:0;top:50%;margin-top:-.5em;text-align:center;font-size:calc(var(--u)*13);line-height:1}
 .prize{background:#fff;border-radius:calc(var(--u)*3);border:calc(var(--u)*.7) solid var(--sun);display:grid;place-items:center;box-shadow:0 calc(var(--u)*.8) 0 #0002}
 .prize .em{font-size:calc(var(--u)*14);line-height:1}
 .keeper>svg,.peng>svg,.monkey>svg{transform:scaleX(var(--face,1))}
@@ -202,7 +202,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     return e;
   };
   const LEGACY = /[?&]legacy\b/.test(location.search);
-  const BUILD = "05 Dec 2026, 18:04";
+  const BUILD = "05 Dec 2026, 18:07";
   if (!window.PointerEvent || LEGACY) {
     const fire = (type, ev) => {
       const pt = ev.changedTouches && ev.changedTouches[0] || ev;
@@ -1762,23 +1762,24 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   async function introSound(id) {
     setScene("zoo");
     const T = byId[id];
-    const card = obj("card", "", 50, 48, 26);
-    setH(card, 26);
+    const card = obj("card", "", 36, 52, 24);
+    setH(card, 24);
     glyph(card, id);
-    const pic = el("div", "pic");
-    pic.textContent = T.pic;
-    card.append(pic);
+    const picTile = obj("card pictile", '<span class="em">'.concat(T.pic, "</span>"), 64, 52, 24);
+    setH(picTile, 24);
     popIn(card);
-    const zoe = obj("keeper", SVG.keeper, 18, 68, 10);
+    popIn(picTile, 150);
+    const zoe = obj("keeper", SVG.keeper, 11, 70, 9);
     zoe.style.cursor = "default";
     const b = el("div", "banner");
     b.textContent = "New sound!";
-    b.style.top = "13%";
+    b.style.top = "15%";
     $("#layer").append(b);
     sfx.win();
-    await talk("New sound! This letter says ".concat(snd(T), ". ").concat(snd(T), ", ").concat(like(T), "!"), 7e3);
+    await talk("New sound! This letter says ".concat(snd(T), ". ").concat(snd(T), ", ").concat(like(T), "!"));
     const tapTxt = "Tap the letter and say ".concat(snd(T), "!");
     ask(tapTxt);
+    const tiles = [[card, "".concat(snd(T), "!")], [picTile, "".concat(snd(T), ", ").concat(like(T), "!")]];
     await new Promise((resolve) => {
       let busy = false, t;
       const arm = () => {
@@ -1787,23 +1788,25 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
           if (!live() || busy) return;
           if (idleOK()) {
             ask(tapTxt);
-            card.classList.add("hint");
+            tiles.forEach(([x]) => x.classList.add("hint"));
           }
           arm();
         }, 9e3);
       };
       arm();
-      card.onpointerdown = async (e) => {
-        e.preventDefault();
-        if (busy || !live()) return;
-        busy = true;
-        clearTimeout(t);
-        card.classList.remove("hint");
-        card.animate([{ transform: "scale(1) rotate(0deg)" }, { transform: "scale(1.12) rotate(-4deg)" }, { transform: "scale(1) rotate(0deg)" }], { duration: 400 });
-        await finish(Voice.sayAfter("".concat(snd(T), "!")));
-        await sleep(350);
-        resolve();
-      };
+      tiles.forEach(([tile, line]) => {
+        tile.onpointerdown = async (e) => {
+          e.preventDefault();
+          if (busy || !live()) return;
+          busy = true;
+          clearTimeout(t);
+          tiles.forEach(([x]) => x.classList.remove("hint"));
+          tile.animate([{ transform: "scale(1) rotate(0deg)" }, { transform: "scale(1.1) rotate(-4deg)" }, { transform: "scale(1) rotate(0deg)" }], { duration: 400 });
+          await finish(Voice.sayAfter(line));
+          await sleep(350);
+          resolve();
+        };
+      });
     });
     chk();
   }
