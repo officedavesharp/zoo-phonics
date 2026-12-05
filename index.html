@@ -202,7 +202,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     return e;
   };
   const LEGACY = /[?&]legacy\b/.test(location.search);
-  const BUILD = "05 Dec 2026, 18:07";
+  const BUILD = "05 Dec 2026, 18:10";
   if (!window.PointerEvent || LEGACY) {
     const fire = (type, ev) => {
       const pt = ev.changedTouches && ev.changedTouches[0] || ev;
@@ -1779,7 +1779,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     await talk("New sound! This letter says ".concat(snd(T), ". ").concat(snd(T), ", ").concat(like(T), "!"));
     const tapTxt = "Tap the letter and say ".concat(snd(T), "!");
     ask(tapTxt);
-    const tiles = [[card, "".concat(snd(T), "!")], [picTile, "".concat(snd(T), ", ").concat(like(T), "!")]];
+    const tiles = [card, picTile], line = "".concat(snd(T), ", ").concat(like(T), "!");
     await new Promise((resolve) => {
       let busy = false, t;
       const arm = () => {
@@ -1788,19 +1788,19 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
           if (!live() || busy) return;
           if (idleOK()) {
             ask(tapTxt);
-            tiles.forEach(([x]) => x.classList.add("hint"));
+            tiles.forEach((x) => x.classList.add("hint"));
           }
           arm();
         }, 9e3);
       };
       arm();
-      tiles.forEach(([tile, line]) => {
+      tiles.forEach((tile) => {
         tile.onpointerdown = async (e) => {
           e.preventDefault();
           if (busy || !live()) return;
           busy = true;
           clearTimeout(t);
-          tiles.forEach(([x]) => x.classList.remove("hint"));
+          tiles.forEach((x) => x.classList.remove("hint"));
           tile.animate([{ transform: "scale(1) rotate(0deg)" }, { transform: "scale(1.1) rotate(-4deg)" }, { transform: "scale(1) rotate(0deg)" }], { duration: 400 });
           await finish(Voice.sayAfter(line));
           await sleep(350);
