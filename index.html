@@ -259,15 +259,24 @@ const Voice = {
   builtIn() { return P.settings.voice === 'natasha'; },
   playClips(parts, id) {
     const a = ac(); this.halt();
-    let t = a.currentTime + .04;
-    parts.forEach((p, i) => {
-      const [off, dur] = CLIPS[p], isSnd = p.startsWith('s:');
-      if (isSnd && i > 0) t += .1;
-      const s = a.createBufferSource(); s.buffer = this.buf; s.connect(a.destination); s.start(t, off, dur); this.srcs.push(s);
-      t += dur + (isSnd ? .16 : .07);
-    });
     $('#sayBtn').classList.add('stop');
-    return new Promise(res => { this.done = res; this.endT = setTimeout(() => { if (id === this.cur) $('#sayBtn').classList.remove('stop'); this.srcs = []; this.done = null; res(); }, (t - a.currentTime) * 1000); });
+    return new Promise(res => {
+      this.done = res;
+      // Schedule only once audio is running. A line that waited for the iPad to unlock sound is dropped
+      // if a newer line replaced it, so lines never pile up and play on top of each other.
+      const go = () => {
+        if (id !== this.cur || this.done !== res) return;
+        let t = a.currentTime + .04;
+        parts.forEach((p, i) => {
+          const [off, dur] = CLIPS[p], isSnd = p.startsWith('s:');
+          if (isSnd && i > 0) t += .1;
+          const s = a.createBufferSource(); s.buffer = this.buf; s.connect(a.destination); s.start(t, off, dur); this.srcs.push(s);
+          t += dur + (isSnd ? .16 : .07);
+        });
+        this.endT = setTimeout(() => { if (id === this.cur) $('#sayBtn').classList.remove('stop'); this.srcs = []; this.done = null; res(); }, (t - a.currentTime) * 1000);
+      };
+      if (a.state === 'running') go(); else a.resume().then(go, () => {});
+    });
   },
   halt() { this.srcs.forEach(s => { try { s.stop(); } catch {} }); this.srcs = []; clearTimeout(this.endT); const d = this.done; this.done = null; d?.(); },
   init() {
@@ -337,16 +346,19 @@ function showCap(text) { const c = $('#cap'); c.textContent = text; c.hidden = s
 
 /* ---------------- Sound effects (no music) ---------------- */
 let actx = null;
-const ac = () => { actx ||= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; };
+const ac = () => { actx ||= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== 'running') actx.resume().catch(() => {}); return actx; };
+// iPad Safari only lets sound start when a finger lifts (touchend/click), not on touch-down, so unlock there too.
+const unlockAudio = () => { const a = ac(); try { const s = a.createBufferSource(); s.buffer = a.createBuffer(1, 1, 22050); s.connect(a.destination); s.start(0); } catch {} };
+['pointerup', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, { capture: true, passive: true }));
 function tone(freqs, dur = .1, type = 'triangle', vol = .12) {
-  try { const a = ac(), t0 = a.currentTime;
+  try { const a = ac(), t0 = a.currentTime; if (a.state !== 'running') return;
     freqs.forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f;
       g.gain.setValueAtTime(.0001, t0 + i * dur); g.gain.exponentialRampToValueAtTime(vol, t0 + i * dur + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + (i + 1) * dur + .06);
       o.connect(g).connect(a.destination); o.start(t0 + i * dur); o.stop(t0 + (i + 1) * dur + .1); });
   } catch {}
 }
 function noise(dur = .3, vol = .25, freq = 900) {
-  try { const a = ac(), b = a.createBuffer(1, Math.floor(a.sampleRate * dur), a.sampleRate), d = b.getChannelData(0);
+  try { const a = ac(); if (a.state !== 'running') return; const b = a.createBuffer(1, Math.floor(a.sampleRate * dur), a.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2;
     const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; g.gain.value = vol;
     s.connect(f).connect(g).connect(a.destination); s.start(); } catch {}
