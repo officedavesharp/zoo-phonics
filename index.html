@@ -26,7 +26,9 @@
 html,body{height:100%;margin:0}
 body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #wrap{position:fixed;inset:0;display:grid;place-items:center}
-#stage{position:relative;overflow:hidden;background:#bfe9ff;border-radius:calc(var(--u)*1);box-shadow:0 10px 40px #0006;font-size:calc(var(--u)*1.6);touch-action:none}
+#stage{position:relative;overflow:hidden;background:#bfe9ff;border-radius:calc(var(--u)*1);box-shadow:0 10px 40px #0006;font-size:calc(var(--u)*1.6);touch-action:none;width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16));--u:calc(min(100vw,calc(100vh*16/9))/100)}
+@supports (height:100dvh){#stage{width:min(100vw,calc(100dvh*16/9));height:min(100dvh,calc(100vw*9/16));--u:calc(min(100vw,calc(100dvh*16/9))/100)}}
+#err{position:fixed;left:16px;right:16px;bottom:16px;z-index:200;background:#fff;color:#2b2340;border:3px solid #e2543a;border-radius:12px;padding:12px 16px;font:15px/1.4 system-ui,sans-serif;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
 .screen{position:absolute;inset:0}
 .bg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .obj{position:absolute;translate:-50% -50%;z-index:3;cursor:pointer}
@@ -144,6 +146,22 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
 </div>
 <div id="turn" hidden>Turn the iPad sideways for a bigger zoo</div>
 <div id="parent" hidden></div>
+<div id="err" hidden></div>
+<script>
+// If the game can't start (an older iPad, a failed download), say why instead of showing a blank screen.
+(function () {
+  var shown = 0;
+  function show(msg) {
+    if (shown++ > 2) return;
+    var e = document.getElementById('err');
+    e.hidden = false;
+    e.textContent = (e.textContent ? e.textContent + '\n' : 'Zoo Phonics hit a problem. Please send this to whoever set it up:\n') + msg + '\n(' + navigator.userAgent + ')';
+  }
+  window.addEventListener('error', function (ev) { show((ev.message || 'Error') + (ev.filename ? ' at ' + ev.filename.split('/').pop() + ':' + ev.lineno : '')); });
+  window.addEventListener('unhandledrejection', function (ev) { show('Unhandled: ' + (ev.reason && ev.reason.message || ev.reason)); });
+  window.addEventListener('load', function () { setTimeout(function () { if (!document.querySelector('#home .title') && !shown) show('The game did not start.'); }, 4000); });
+})();
+</script>
 
 <script>
 (() => {
@@ -902,14 +920,14 @@ function openParent() {
 }
 
 /* ---------------- Boot ---------------- */
+// The stage sizes itself in CSS (a home-screen launch on iPad can report a 0×0 window at first); this only shows the portrait hint.
 function fit() {
-  const w = innerWidth, h = innerHeight; let W = w, H = W * 9 / 16; if (H > h) { H = h; W = H * 16 / 9; }
-  const st = $('#stage'); st.style.width = W + 'px'; st.style.height = H + 'px'; st.style.setProperty('--u', (W / 100) + 'px');
-  $('#turn').hidden = !(h > w * 1.05);
+  const w = innerWidth, h = innerHeight;
+  $('#turn').hidden = !(w > 0 && h > w * 1.05);
 }
 function start(data) {
   P = data && data.P ? normalize(data.P) : loadLocal();
-  fit(); addEventListener('resize', fit);
+  fit(); addEventListener('resize', fit); addEventListener('orientationchange', fit);
   Voice.init();
   holdButton($('#gear'), 1200, openParent);
   holdButton($('#homeBtn'), 1000, exitLesson);
