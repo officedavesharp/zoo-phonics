@@ -243,7 +243,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   const LEGACY = /[?&]legacy\b/.test(location.search);
   const STANDALONE = !!navigator.standalone || /[?&]standalone\b/.test(location.search);
   if (STANDALONE) document.documentElement.classList.add("standalone");
-  const BUILD = "05 Dec 2026, 20:26";
+  const BUILD = "05 Dec 2026, 20:31";
   if (!window.PointerEvent || LEGACY) {
     const fire = (type, ev) => {
       const pt = ev.changedTouches && ev.changedTouches[0] || ev;
@@ -2288,8 +2288,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     h.innerHTML = scene("zoo");
     const ids = introduced(), known = ids.filter((id) => isKnown(S(id))).length;
     const t = el("div", "title");
-    t.innerHTML = "<h1>Zoo Phonics</h1><p></p>";
-    t.querySelector("p").textContent = P.lessons ? "".concat(known, " of ").concat(ids.length, " sounds known · ").concat(P.lessons, " lesson").concat(P.lessons === 1 ? "" : "s", " done") : "Tap Play to meet your first sounds";
+    t.innerHTML = "<h1>Zoo Phonics</h1>";
     h.append(t);
     const start2 = Math.floor(P.lessons / PER_ANIMAL) * PER_ANIMAL, xs = [8, 21, 34, 47, 60, 73], ys = [76, 67, 76, 67, 76, 67], PX = 87, PY = 75;
     const path = '<svg class="bg" viewBox="0 0 100 56.25" preserveAspectRatio="none" style="z-index:2;pointer-events:none"><polyline points="'.concat(xs.map((x, i) => "".concat(x, ",").concat(ys[i] * 0.5625)).join(" "), " ").concat(PX, ",").concat(PY * 0.5625, '" fill="none" stroke="#fff" stroke-width="1.1" stroke-dasharray="1.6 1.4" stroke-linecap="round" opacity=".9"/></svg>');
