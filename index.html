@@ -98,7 +98,7 @@ body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-seri
 /* positioned, not grid-centred: iOS 12 Safari can't lay out a <button> as a grid */
 .hbtn svg{position:absolute;left:21%;top:21%;width:58%;height:58%}
 /* Older iPads: no looping decorative animations (they flicker against the scripted animation fallback) */
-.legacy .peng,.legacy .swim,.legacy .walk,.legacy .stk,.legacy .zooAnimal{animation:none!important}
+.legacy .peng,.legacy .swim,.legacy .walk,.legacy .stk,.legacy .treat,.legacy .treatBadge,.legacy .zooAnimal{animation:none!important}
 /* fun: sparkles, the golden surprise, scenery toys, idle life, My Zoo */
 .spark{position:absolute;z-index:46;pointer-events:none;font-size:calc(var(--u)*2.6);line-height:1;margin:-.5em 0 0 -.5em}
 .gold{position:absolute;left:50%;top:46%;z-index:47;pointer-events:none;font-size:calc(var(--u)*16);line-height:1;margin:-.5em 0 0 -.5em}
@@ -120,6 +120,11 @@ body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-seri
 .starRow i svg{width:62%}
 .starRow i.an{width:calc(var(--u)*6.5);height:calc(var(--u)*6.5);border-style:dashed;border-color:var(--sun);margin-left:calc(var(--u)*1.4)}
 .starRow .an span{font-size:calc(var(--u)*4)}
+.treat{position:absolute;font-size:calc(var(--u)*4.6);line-height:1;margin:-.5em 0 0 -.5em;z-index:30;cursor:grab;animation:bob 2.4s ease-in-out infinite;animation-delay:var(--d,0s)}
+.treat.held{animation:none;z-index:50;font-size:calc(var(--u)*5.8)}
+.treatMore{position:absolute;margin:-.7em 0 0 -.7em;font:700 calc(var(--u)*2)/1 Fredoka,sans-serif;color:var(--ink);background:#fff;border-radius:99px;padding:.35em .6em;z-index:30;pointer-events:none}
+.treatBadge{position:absolute;right:-4%;top:-12%;background:#fff;border-radius:99px;padding:.2em .45em;font-size:calc(var(--u)*2.8);line-height:1;box-shadow:0 calc(var(--u)*.3) 0 #0002;animation:bob 2s ease-in-out infinite;white-space:nowrap;pointer-events:none}
+.treatBadge b{font:700 calc(var(--u)*2.1)/1 Fredoka,sans-serif;color:var(--ink);margin-left:.25em;vertical-align:middle}
 .zooAnimal{position:absolute;font-size:calc(var(--u)*7.5);line-height:1;margin:-.5em 0 0 -.5em;cursor:pointer;z-index:5;animation:bob 3s ease-in-out infinite;animation-delay:var(--d,0s)}
 .legacy .eye,.legacy .keeper .arm,.legacy .monkey .tail,.legacy .hippo .mouth{animation:none!important}
 .golden{filter:drop-shadow(0 0 calc(var(--u)*1.2) #ffd23f)}
@@ -240,7 +245,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   const LEGACY = /[?&]legacy\b/.test(location.search);
   const STANDALONE = !!navigator.standalone || /[?&]standalone\b/.test(location.search);
   if (STANDALONE) document.documentElement.classList.add("standalone");
-  const BUILD = "05 Dec 2026, 19:43";
+  const BUILD = "05 Dec 2026, 20:24";
   if (!window.PointerEvent || LEGACY) {
     const fire = (type, ev) => {
       const pt = ev.changedTouches && ev.changedTouches[0] || ev;
@@ -262,10 +267,19 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
         const h = n["on" + type];
         if (typeof h === "function") h.call(n, fake);
       }
-      if (!stopped) document.dispatchEvent(new CustomEvent(type));
+      if (!stopped) {
+        const ce = new CustomEvent(type);
+        ce.clientX = pt.clientX;
+        ce.clientY = pt.clientY;
+        document.dispatchEvent(ce);
+      }
     };
     document.addEventListener("touchstart", (e) => fire("pointerdown", e), { capture: true, passive: false });
     document.addEventListener("touchend", (e) => fire("pointerup", e), { capture: true, passive: false });
+    document.addEventListener("touchmove", (e) => {
+      if (window._zooDrag && e.cancelable) e.preventDefault();
+      fire("pointermove", e);
+    }, { capture: true, passive: false });
     document.addEventListener("touchcancel", (e) => fire("pointercancel", e), { capture: true });
   }
   if (!Element.prototype.animate || typeof Animation === "undefined" || !("finished" in Animation.prototype) || LEGACY) {
@@ -385,7 +399,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   const ANIMALS = [["🦁", "lion"], ["🐘", "elephant"], ["🦒", "giraffe"], ["🐨", "koala"], ["🦓", "zebra"], ["🐼", "panda"], ["🦘", "kangaroo"], ["🐧", "penguin"], ["🐒", "monkey"], ["🦛", "hippo"], ["🦩", "flamingo"], ["🐯", "tiger"], ["🐊", "crocodile"], ["🦜", "parrot"], ["🐢", "turtle"], ["🦍", "gorilla"], ["🦏", "rhino"], ["🐫", "camel"], ["🦭", "seal"], ["🦥", "sloth"], ["🦦", "otter"], ["🐆", "leopard"], ["🦔", "hedgehog"], ["🦙", "llama"]];
   const PRAISE = ["Yes!", "Great job!", "You got it!", "Well done!", "Super!", "Brilliant!", "Hooray!"];
   const KEY = "zooPhonics.v2";
-  const DEFAULT = () => ({ v: 1, updatedAt: 0, lessons: 0, stickers: [], sounds: {}, confuse: {}, lastGame: "", settings: { voice: "natasha", devVoice: "", rate: 0.9, perGame: 4, games: 3 } });
+  const DEFAULT = () => ({ v: 1, updatedAt: 0, lessons: 0, stickers: [], stickerEpoch: 0, treatsEarned: 0, treatsUsed: 0, sounds: {}, confuse: {}, lastGame: "", settings: { voice: "natasha", devVoice: "", rate: 0.9, perGame: 4, games: 3 } });
   function normalize(d) {
     const D = DEFAULT();
     if (!d || typeof d !== "object") return D;
@@ -395,6 +409,8 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     o.stickers = Array.isArray(d.stickers) ? d.stickers.filter((n) => Number.isInteger(n) && n >= 0 && n < ANIMALS.length) : [];
     o.lessons = Number.isFinite(+d.lessons) ? +d.lessons : 0;
     o.stickerEpoch = Number.isInteger(d.stickerEpoch) ? d.stickerEpoch : 0;
+    o.treatsEarned = Number.isInteger(d.treatsEarned) && d.treatsEarned >= 0 ? d.treatsEarned : o.lessons;
+    o.treatsUsed = Number.isInteger(d.treatsUsed) && d.treatsUsed >= 0 ? Math.min(d.treatsUsed, o.treatsEarned) : 0;
     o.confuse = d.confuse && typeof d.confuse === "object" && !Array.isArray(d.confuse) ? d.confuse : {};
     const BOX_ST = [0.01, 0.05, 0.5, 2, 6, 15];
     Object.values(o.sounds).forEach((s) => {
@@ -409,6 +425,8 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     const A = normalize(JSON.parse(JSON.stringify(a))), B = normalize(JSON.parse(JSON.stringify(b)));
     const out = (A.updatedAt || 0) >= (B.updatedAt || 0) ? A : B, other = out === A ? B : A;
     out.lessons = Math.max(A.lessons, B.lessons);
+    out.treatsEarned = Math.max(A.treatsEarned, B.treatsEarned);
+    out.treatsUsed = Math.min(out.treatsEarned, Math.max(A.treatsUsed, B.treatsUsed));
     if (other.stickerEpoch > out.stickerEpoch) {
       out.stickers = other.stickers;
       out.stickerEpoch = other.stickerEpoch;
@@ -492,6 +510,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     }
   }
   const SYNC_HOST = "zoo.89-167-87-128.sslip.io";
+  const REPORT_URL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "report.html" : "https://" + SYNC_HOST + "/report.html";
   const Sync = {
     lastSync: 0,
     error: "",
@@ -1488,7 +1507,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     }
     showCap("My zoo");
     lastPrompt = "";
-    const perRow = Math.min(7, Math.max(3, Math.ceil(owned.length / 3)));
+    const perRow = Math.min(7, Math.max(3, Math.ceil(owned.length / 3))), animals = [];
     owned.slice(0, 24).forEach((idx, i) => {
       const row = Math.floor(i / perRow), col = i % perRow, rowN = Math.min(perRow, owned.length - row * perRow);
       const x = rowN === 1 ? 45 : 19 + col * (49 / Math.max(1, rowN - 1)) + (row % 2 ? 3 : 0), y = 46 + row * 17;
@@ -1517,7 +1536,98 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       };
       $("#layer").append(a);
       a.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 400, delay: i * 60, fill: "backwards" });
+      animals.push(a);
     });
+    layoutTreats(animals);
+  }
+  const FOODS = ["🍌", "🍎", "🐟", "🥕", "🍉", "🥜", "🍓", "🌽"];
+  const foodFor = (i) => FOODS[(i % FOODS.length + FOODS.length) % FOODS.length];
+  const treatsLeft = () => Math.max(0, P.treatsEarned - P.treatsUsed);
+  let nextFed = 0;
+  function layoutTreats(animals) {
+    document.querySelectorAll("#layer .treat, #layer .treatMore").forEach((t) => t.remove());
+    const n = treatsLeft(), show = Math.min(8, n);
+    for (let i = 0; i < show; i++) {
+      const t = el("div", "treat", foodFor(P.treatsUsed + i)), x = 20 + i * 6.5, y = 31;
+      t.style.left = x + "%";
+      t.style.top = y + "%";
+      t._x = x;
+      t._y = y;
+      t.style.setProperty("--d", (-i * 0.3).toFixed(1) + "s");
+      t.onpointerdown = (e) => dragTreat(e, t, animals);
+      $("#layer").append(t);
+    }
+    if (n > show) {
+      const m = el("div", "treatMore", "+" + (n - show));
+      m.style.left = 20 + show * 6.5 + "%";
+      m.style.top = "31%";
+      $("#layer").append(m);
+    }
+  }
+  function dragTreat(e, t, animals) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (t._busy || window._zooDrag || !animals.length) return;
+    const r = $("#layer").getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
+    let moved = false;
+    window._zooDrag = true;
+    t.classList.add("held");
+    const move = (ev) => {
+      if (ev.clientX == null) return;
+      if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) > 10) moved = true;
+      t.style.left = (ev.clientX - r.left) / r.width * 100 + "%";
+      t.style.top = (ev.clientY - r.top) / r.height * 100 + "%";
+    };
+    const up = (ev) => {
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", up);
+      document.removeEventListener("pointercancel", up);
+      window._zooDrag = false;
+      t.classList.remove("held");
+      let target = null;
+      if (!moved) target = animals[nextFed++ % animals.length];
+      else if (ev.clientX != null) {
+        let best = 1e9;
+        animals.forEach((a) => {
+          const b = a.getBoundingClientRect(), d = Math.hypot(ev.clientX - (b.left + b.width / 2), ev.clientY - (b.top + b.height / 2));
+          if (d < b.width && d < best) {
+            best = d;
+            target = a;
+          }
+        });
+      }
+      if (target) feed(t, target, animals);
+      else {
+        t._busy = true;
+        const a = t.animate([{ left: t.style.left, top: t.style.top }, { left: t._x + "%", top: t._y + "%" }], { duration: 350, easing: "ease-out" });
+        t.style.left = t._x + "%";
+        t.style.top = t._y + "%";
+        a.finished.then(() => {
+          t._busy = false;
+        }, () => {
+          t._busy = false;
+        });
+      }
+    };
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerup", up);
+    document.addEventListener("pointercancel", up);
+  }
+  function feed(t, a, animals) {
+    t._busy = true;
+    const ax = parseFloat(a.style.left), ay = parseFloat(a.style.top), food = t.textContent;
+    t.animate([{ left: t.style.left, top: t.style.top, transform: "scale(1)" }, { left: ax + "%", top: ay + 2 + "%", transform: "scale(0.3)" }], { duration: 420, easing: "ease-in", fill: "forwards" });
+    P.treatsUsed++;
+    save();
+    setTimeout(() => {
+      t.remove();
+      a.animate([[1, 1], [1.2, 0.84], [1, 1], [1.2, 0.84], [1, 1], [1.1, 0.92], [1, 1]].map(([x, y]) => ({ transform: "scale(".concat(x, ",").concat(y, ")") })), { duration: 900 });
+      sfx.crunch();
+      burst(ax, ay, 6, [food, "✨"]);
+      hearts(ax, ay - 6);
+      Voice.say(pick(["Yum!", "Yum yum!"]));
+      layoutTreats(animals);
+    }, 430);
   }
   function choose(items, target, askText, onWrong) {
     const T = byId[target];
@@ -2128,6 +2238,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   async function reward() {
     applyLesson();
     P.lessons++;
+    P.treatsEarned++;
     const earned = P.lessons % PER_ANIMAL === 0, idx = earned ? nextAnimal() : -1;
     if (earned) P.stickers.push(idx);
     save();
@@ -2140,6 +2251,12 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     b.style.top = "14%";
     $("#layer").append(b);
     if (!earned) starRow(P.lessons % PER_ANIMAL, true);
+    const tr = el("div", "treat", foodFor(P.treatsEarned - 1));
+    tr.style.left = "65%";
+    tr.style.top = "30%";
+    tr.style.pointerEvents = "none";
+    $("#layer").append(tr);
+    popIn(tr, 700);
     confetti(earned ? 90 : 45);
     sfx.win();
     let tapped = false;
@@ -2265,6 +2382,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     const zh = el("div", "zooHot");
     zh.onpointerdown = gateTap(h, openMyZoo);
     h.append(zh);
+    if (P.stickers.length && treatsLeft()) zh.innerHTML = '<span class="treatBadge">'.concat(foodFor(P.treatsUsed), "<b>").concat(treatsLeft(), "</b></span>");
     lastPrompt = P.lessons ? "Tap Play for your next lesson!" : "Tap Play to start!";
   }
   function holdButton(btn, ms, fn) {
@@ -2320,7 +2438,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       const s = S(c.id), [cls, lab] = status(s);
       return '<tr><td class="g">'.concat(c.id, "</td><td>").concat(c.pic, " ").concat(c.word, '</td><td><span class="chip ').concat(cls, '">').concat(lab, '</span></td><td><div class="bar"><i style="width:').concat(Math.round(s.m * 100), '%"></i></div></td><td>').concat(s.ok, "/").concat(s.n, "</td><td>").concat(s.intro ? fmtDays(s.st) : "–", "</td><td>").concat(s.intro && s.n ? ago(s.due) : "–", "</td><td>").concat(mixups(c.id), '</td><td><button class="btn sm" data-hear="').concat(c.id, '">Hear</button> ').concat(isKnown(s) ? "" : '<button class="btn sm" data-know="'.concat(c.id, '">She knows it</button>'), "</td></tr>");
     }).join("");
-    pn.innerHTML = '<div class="pp" role="dialog" aria-label="Grown-ups">\n    <header><h2>Grown-ups</h2><button class="btn primary" id="ppDone">Back to the zoo</button></header>\n    <p class="sum">'.concat(P.lessons, " lessons played (next zoo animal in ").concat(PER_ANIMAL - P.lessons % PER_ANIMAL, ") · ").concat(ids.length, " sounds introduced · ").concat(known, " known. ").concat(nx ? "Next new sound: <b>".concat(nx.id, "</b> (").concat(nx.word, ").") : ids.length < CURRICULUM.length ? "Two-letter sounds unlock once all 26 single letters are known." : "Every sound is unlocked.", '</p>\n    <h3>Settings</h3>\n    <div class="sets">\n      <label for="setVoice">Voice<select id="setVoice"><option value="natasha">Our recorded voice (built in)</option><option value="device">This device\'s voice</option>').concat(Voice.tts ? voiceOpts.map(([v, l]) => '<option value="'.concat(v, '">').concat(l, "</option>")).join("") : "", '</select></label>\n      <label for="setDev">Device voice<select id="setDev"><option value="">Best Australian female (auto)</option></select></label>\n      <label for="setRate">Speaking speed<input id="setRate" type="range" min="0.7" max="1.1" step="0.05"></label>\n      <label for="setPer">Questions per game<select id="setPer">').concat([3, 4, 5, 6].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n      <label for="setGames">Rounds per lesson<select id="setGames">').concat([2, 3, 4, 5].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n    </div>\n    <p><button class="btn sm" id="testVoice">Test the voice</button> <span id="voiceNote" class="how"></span></p>\n    <p class="how">Version: <b>').concat(BUILD === "dev" ? "Claude page" : BUILD, '</b> <button class="btn sm" id="getLatest">Get the latest version</button></p>\n    <h3>Saving</h3>\n    <div id="syncBox"></div>\n    <h3>Her sounds</h3>\n    <div class="tbl"><table><thead><tr><th>Sound</th><th>Keyword</th><th>Status</th><th>Mastery</th><th>Right first time</th><th>Memory lasts</th><th>Next review</th><th>Mixed up with</th><th></th></tr></thead><tbody>').concat(rows, '</tbody></table></div>\n    <h3>How it decides what to teach</h3>\n    <p class="how">Only the first tap of each question counts, and how much it counts depends on the question: a right answer from 2 choices could be a lucky guess, so it counts less than one from 4, and a quick tap counts more than a slow one or one after the question was repeated. A wrong pick also lowers the letter she picked a little, and the game remembers which letters she mixes up: it keeps them apart while either is shaky, then puts them side by side once both are fairly solid.</p><p class="how">Each letter has a memory strength (the "Memory lasts" column). Remembering a letter after a gap makes it stronger, and more so the longer the gap; a poor lesson weakens it. Letters come back for review just before she\'d likely forget them. Each lesson focuses on the three letters that most need work (new, shaky or fading). A new letter comes back after 1, 3 and 6 questions, next to letters she knows well. If mistakes pile up late in a lesson, it finishes early with the celebration, and those tired mistakes count less.</p><p class="how">In the penguin game each penguin shows its letter while the letter is new (that\'s only shape matching, so it barely counts). After 6 tries it shows the picture instead (🐍), so she matches the penguin\'s sound to a pool\'s letter, which counts fully.</p><p class="how">A new letter arrives when every letter so far has had 6 tries, no more than one is shaky, and fewer than 4 are still being learned. A letter still shaky after 20 tries stops holding new ones back. Two-letter sounds (sh, ch, ee…) wait until all 26 single letters are known. Every answer is also logged on our server so the game can be tuned. Progress is saved on this device').concat(cloudRef ? " and to your Claude account, so it follows you between devices" : Sync.off ? "" : " and on our server, so every device that plays shares it", '.</p>\n    <h3>Start again</h3>\n    <p><button class="btn danger" id="reset">Erase all progress</button></p>\n  </div>');
+    pn.innerHTML = '<div class="pp" role="dialog" aria-label="Grown-ups">\n    <header><h2>Grown-ups</h2><button class="btn primary" id="ppDone">Back to the zoo</button></header>\n    <p class="sum">'.concat(P.lessons, " lessons played (next zoo animal in ").concat(PER_ANIMAL - P.lessons % PER_ANIMAL, ") · ").concat(ids.length, " sounds introduced · ").concat(known, " known. ").concat(nx ? "Next new sound: <b>".concat(nx.id, "</b> (").concat(nx.word, ").") : ids.length < CURRICULUM.length ? "Two-letter sounds unlock once all 26 single letters are known." : "Every sound is unlocked.", '</p>\n    <h3>Settings</h3>\n    <div class="sets">\n      <label for="setVoice">Voice<select id="setVoice"><option value="natasha">Our recorded voice (built in)</option><option value="device">This device\'s voice</option>').concat(Voice.tts ? voiceOpts.map(([v, l]) => '<option value="'.concat(v, '">').concat(l, "</option>")).join("") : "", '</select></label>\n      <label for="setDev">Device voice<select id="setDev"><option value="">Best Australian female (auto)</option></select></label>\n      <label for="setRate">Speaking speed<input id="setRate" type="range" min="0.7" max="1.1" step="0.05"></label>\n      <label for="setPer">Questions per game<select id="setPer">').concat([3, 4, 5, 6].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n      <label for="setGames">Rounds per lesson<select id="setGames">').concat([2, 3, 4, 5].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n    </div>\n    <p><button class="btn sm" id="testVoice">Test the voice</button> <span id="voiceNote" class="how"></span></p>\n    <p class="how">Version: <b>').concat(BUILD === "dev" ? "Claude page" : BUILD, '</b> <button class="btn sm" id="getLatest">Get the latest version</button></p>\n    <h3>Saving</h3>\n    <div id="syncBox"></div>\n    <h3>Her sounds</h3>\n    <p class="how">Charts of how she\'s doing over time, when she plays best and what she mixes up: <a class="btn sm" href="').concat(REPORT_URL, '" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;min-height:0">Open the progress report</a></p>\n    <div class="tbl"><table><thead><tr><th>Sound</th><th>Keyword</th><th>Status</th><th>Mastery</th><th>Right first time</th><th>Memory lasts</th><th>Next review</th><th>Mixed up with</th><th></th></tr></thead><tbody>').concat(rows, '</tbody></table></div>\n    <h3>How it decides what to teach</h3>\n    <p class="how">Only the first tap of each question counts, and how much it counts depends on the question: a right answer from 2 choices could be a lucky guess, so it counts less than one from 4, and a quick tap counts more than a slow one or one after the question was repeated. A wrong pick also lowers the letter she picked a little, and the game remembers which letters she mixes up: it keeps them apart while either is shaky, then puts them side by side once both are fairly solid.</p><p class="how">Each letter has a memory strength (the "Memory lasts" column). Remembering a letter after a gap makes it stronger, and more so the longer the gap; a poor lesson weakens it. Letters come back for review just before she\'d likely forget them. Each lesson focuses on the three letters that most need work (new, shaky or fading). A new letter comes back after 1, 3 and 6 questions, next to letters she knows well. If mistakes pile up late in a lesson, it finishes early with the celebration, and those tired mistakes count less.</p><p class="how">In the penguin game each penguin shows its letter while the letter is new (that\'s only shape matching, so it barely counts). After 6 tries it shows the picture instead (🐍), so she matches the penguin\'s sound to a pool\'s letter, which counts fully.</p><p class="how">A new letter arrives when every letter so far has had 6 tries, no more than one is shaky, and fewer than 4 are still being learned. A letter still shaky after 20 tries stops holding new ones back. Two-letter sounds (sh, ch, ee…) wait until all 26 single letters are known. Every answer is also logged on our server so the game can be tuned. Progress is saved on this device').concat(cloudRef ? " and to your Claude account, so it follows you between devices" : Sync.off ? "" : " and on our server, so every device that plays shares it", '.</p>\n    <h3>Start again</h3>\n    <p><button class="btn danger" id="reset">Erase all progress</button></p>\n  </div>');
     const sv = $("#setVoice");
     sv.value = P.settings.voice;
     if (!sv.value) sv.value = "natasha";

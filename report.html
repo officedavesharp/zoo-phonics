@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zoo Phonics: progress report</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Grown-ups' progress report. Reads the same progress and answer log the game saves to the server. */
+.viz-root{
+  color-scheme:light;
+  --page:#f4f7f2; --surface-1:#ffffff; --border:#e3e8df; --grid:#eceee9;
+  --text-primary:#1d2a20; --text-secondary:#5f6b62; --text-muted:#8a948c;
+  --series-1:#257de0; /* right first time */
+  --series-2:#f47230; /* missed */
+  --track:#e8ece6;
+  --good-ink:#006c10; --warn-ink:#8a5a00;
+}
+@media (prefers-color-scheme:dark){
+  .viz-root{
+    color-scheme:dark;
+    --page:#111512; --surface-1:#191919; --border:#2c312d; --grid:#2a2d2a;
+    --text-primary:#efefef; --text-secondary:#a9b0aa; --text-muted:#7d857f;
+    --series-1:#338ced; --series-2:#e76624;
+    --track:#2b2f2c;
+    --good-ink:#5fd07a; --warn-ink:#f2b84b;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text-primary);font:15px/1.45 Fredoka,system-ui,-apple-system,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:26px;margin:0;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--text-secondary);margin:2px 0 0;font-size:14px}
+button.btn{font:600 14px Fredoka,system-ui,sans-serif;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);border-radius:99px;padding:7px 14px;cursor:pointer}
+button.btn:hover{border-color:var(--text-muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+.tile .k{color:var(--text-secondary);font-size:13px;font-weight:600}
+.tile .v{font-size:30px;font-weight:700;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
+.tile .v small{font-size:16px;color:var(--text-secondary);font-weight:600}
+.tile .n{color:var(--text-secondary);font-size:13px;margin-top:2px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+.card h2{font-size:17px;margin:0;font-weight:700}
+.card .hint{color:var(--text-secondary);font-size:13px;margin:2px 0 12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.row2{grid-template-columns:1fr}}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--text-secondary);margin:0 0 6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:Fredoka,system-ui,sans-serif;font-size:11px;fill:var(--text-secondary)}
+.empty{color:var(--text-secondary);font-size:14px;padding:22px 0;text-align:center}
+.tip{position:absolute;pointer-events:none;background:var(--text-primary);color:var(--surface-1);font-size:13px;line-height:1.35;padding:7px 10px;border-radius:8px;white-space:nowrap;z-index:5;transform:translate(-50%,-100%);margin-top:-10px;display:none}
+.tip b{font-weight:700}
+details.tbl{margin-top:8px}
+details.tbl summary{cursor:pointer;color:var(--text-secondary);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:12px;color:var(--text-secondary);font-weight:600;text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--grid);vertical-align:middle}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.letter{font:700 22px/1 Andika,Fredoka,sans-serif;width:44px;height:44px;border-radius:12px;background:var(--track);display:grid;place-items:center}
+.letter small{display:none}
+.word{color:var(--text-secondary);font-size:12px}
+.status{font-size:13px;font-weight:600;white-space:nowrap}
+.status.known{color:var(--good-ink)} .status.learning{color:var(--text-primary)} .status.new{color:var(--warn-ink)}
+.meter{display:flex;align-items:center;gap:8px;min-width:120px}
+.meter .bar{flex:1;height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.meter .bar span{display:block;height:100%;background:var(--series-1);border-radius:4px}
+.meter b{font-weight:600;font-size:13px;min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+.spark{display:block}
+.muted{color:var(--text-muted)}
+.note{color:var(--text-secondary);font-size:13px;margin-top:20px}
+.err{background:#fde8e8;color:#8a1c1c;border-radius:12px;padding:12px 16px;margin-bottom:16px}
+</style>
+</head>
+<body class="viz-root">
+<main>
+  <header class="top">
+    <div>
+      <h1>Zoo Phonics: progress report</h1>
+      <p class="sub" id="updated">Loading…</p>
+    </div>
+    <button class="btn" id="refresh" type="button">Refresh</button>
+  </header>
+  <div id="err" class="err" hidden></div>
+  <section class="tiles" id="tiles"></section>
+  <section class="card">
+    <h2>Answers per day</h2>
+    <p class="hint">First tries only, last 30 days. Each bar is one day: right first time, and missed.</p>
+    <div class="legend"><span><i style="background:var(--series-1)"></i>Right first time</span><span><i style="background:var(--series-2)"></i>Missed</span></div>
+    <div class="chart" id="daily"></div>
+    <details class="tbl" id="dailyTbl"><summary>Show as a table</summary><div class="scroll"></div></details>
+  </section>
+  <div class="row2">
+    <section class="card">
+      <h2>When she does best</h2>
+      <p class="hint">Share of first tries she got right, by time of day.</p>
+      <div class="chart" id="tod"></div>
+    </section>
+    <section class="card">
+      <h2>By game</h2>
+      <p class="hint">Share of first tries she got right in each game.</p>
+      <div class="chart" id="games"></div>
+    </section>
+  </div>
+  <section class="card">
+    <h2>Each sound</h2>
+    <p class="hint">How well she knows each sound she has met, how long the game expects her to remember it, and what she mixes it up with.</p>
+    <div class="scroll"><table id="letters"></table></div>
+  </section>
+  <p class="note">"Right first time" counts only her first tap on each question, so lucky second guesses don't inflate it. "How well she knows it" is the game's running score for each sound (recent answers count most). "Memory lasts" is how long the game expects her to remember a sound without practice; it brings a sound back once she has about an 80% chance of still knowing it. A sound counts as known at 80% or more, after at least 8 tries, with a memory of at least a day.</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var HOST = 'zoo.89-167-87-128.sslip.io';
+  var BASE = (location.hostname === HOST || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ? '' : 'https://' + HOST;
+  var ORDER = 's:snake a:apple t:tiger p:pig i:insect n:nose m:monkey d:dog g:goat o:octopus c:cat k:kite e:egg u:umbrella r:rabbit h:horse b:bear f:fish l:lion j:juice v:van w:web x:fox z:zebra q:queen sh:sheep ch:chick th:thumb ng:ring ck:duck ee:bee oo:moon ai:rain oa:boat igh:light ar:car or:fork ow:cow oi:coin ur:turtle'.split(' ').map(function (x) { var p = x.split(':'); return { id: p[0], word: p[1] }; });
+  var GAME_NAMES = { frog: 'Froggy hop', penguins: 'Penguin pools', monkey: 'Momo’s tower', hippo: 'Hungry Hugo', turtle: 'Turtle eggs' };
+  var PER_ANIMAL = 6, DAY = 864e5, SVGNS = 'http://www.w3.org/2000/svg';
+  function $(s) { return document.querySelector(s); }
+  function esc(v) { return String(v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pct(x) { return Math.round(x * 100) + '%'; }
+  function dayKey(t) { var d = new Date(t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function fmtDays(d) {
+    if (!(d > 0)) return '—';
+    if (d < 1 / 24) return Math.max(1, Math.round(d * 1440)) + ' min';
+    if (d < 1) { var h = Math.round(d * 24); return h + (h === 1 ? ' hour' : ' hours'); }
+    var n = d < 10 ? Math.round(d * 10) / 10 : Math.round(d); return n + (n === 1 ? ' day' : ' days');
+  }
+  function fmtWhen(t) {
+    var diff = t - Date.now();
+    if (diff <= 0) return 'Due now';
+    return 'in ' + fmtDays(diff / DAY);
+  }
+  function svg(tag, attrs, parent) { var e = document.createElementNS(SVGNS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  // Tooltip shared by every chart; shows on hover and on tap.
+  function tipFor(box) {
+    var tip = document.createElement('div'); tip.className = 'tip'; box.appendChild(tip);
+    return {
+      show: function (html, x, y) { tip.innerHTML = html; tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.style.display = 'block'; },
+      hide: function () { tip.style.display = 'none'; }
+    };
+  }
+  function pointIn(box, ev) { var r = box.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }
+
+  // ---------- data ----------
+  function load() {
+    $('#updated').textContent = 'Loading…'; $('#err').hidden = true;
+    var opts = { cache: 'no-store' };
+    Promise.all([
+      fetch(BASE + '/api/progress', opts).then(function (r) { if (r.status === 404) return null; if (!r.ok) throw new Error('progress ' + r.status); return r.json(); }),
+      fetch(BASE + '/api/answers', opts).then(function (r) { if (!r.ok) throw new Error('answers ' + r.status); return r.json(); })
+    ]).then(function (res) { render(res[0] || {}, (res[1] && res[1].events) || []); })
+      .catch(function (e) { $('#err').hidden = false; $('#err').textContent = 'Couldn’t load her progress from the server (' + e.message + '). Check the connection and press Refresh.'; $('#updated').textContent = ''; });
+  }
+
+  function render(P, events) {
+    var sounds = P.sounds || {};
+    // First tap on each question = whether she knew it.
+    var answers = events.filter(function (e) { return e && e.tgt && typeof e.ok === 'boolean' && (e.try || 1) === 1 && e.t; });
+    var lessonsStarted = events.filter(function (e) { return e && e.lesson === 'start'; });
+    var now = Date.now();
+    $('#updated').textContent = 'Updated ' + new Date().toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) +
+      (P.updatedAt ? ' · last played ' + new Date(P.updatedAt).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
+
+    // ----- tiles
+    var ids = ORDER.filter(function (c) { return sounds[c.id] && sounds[c.id].intro; });
+    var isKnown = function (s) { return s.m >= 0.8 && s.n >= 8 && (s.st || 0) >= 1; };
+    var known = ids.filter(function (c) { return isKnown(sounds[c.id]); }).length;
+    var week = answers.filter(function (a) { return a.t > now - 7 * DAY; });
+    var weekOk = week.filter(function (a) { return a.ok; }).length;
+    var lessons = P.lessons || 0, toAnimal = PER_ANIMAL - (lessons % PER_ANIMAL);
+    var earnedT = typeof P.treatsEarned === 'number' ? P.treatsEarned : lessons; // older progress: one per lesson done, as in the game
+    var animals = (P.stickers || []).length, treats = Math.max(0, earnedT - (P.treatsUsed || 0));
+    var tiles = [
+      { k: 'Sounds known', v: known + ' <small>of ' + ids.length + ' met</small>', n: ids.length ? 'Learning ' + (ids.length - known) + ' right now' : 'None yet' },
+      { k: 'Right first time, last 7 days', v: week.length ? pct(weekOk / week.length) : '—', n: week.length ? weekOk + ' of ' + week.length + ' questions' : 'No answers this week yet' },
+      { k: 'Lessons done', v: String(lessons), n: 'Next zoo animal in ' + toAnimal + (toAnimal === 1 ? ' lesson' : ' lessons') },
+      { k: 'Her zoo', v: animals + ' <small>' + (animals === 1 ? 'animal' : 'animals') + '</small>', n: treats ? treats + (treats === 1 ? ' treat' : ' treats') + ' waiting to feed them' : 'No treats waiting' }
+    ];
+    $('#tiles').innerHTML = tiles.map(function (t) { return '<div class="tile"><div class="k">' + t.k + '</div><div class="v">' + t.v + '</div><div class="n">' + esc(t.n) + '</div></div>'; }).join('');
+
+    renderDaily(answers, now);
+    renderBars($('#tod'), buckets(answers, [
+      { key: 'Morning', note: 'before 12pm', test: function (h) { return h < 12; } },
+      { key: 'Afternoon', note: '12–5pm', test: function (h) { return h >= 12 && h < 17; } },
+      { key: 'Evening', note: 'after 5pm', test: function (h) { return h >= 17; } }
+    ], function (a) { return new Date(a.t).getHours(); }));
+    var gameKeys = Object.keys(GAME_NAMES);
+    renderBars($('#games'), buckets(answers, gameKeys.map(function (g) { return { key: GAME_NAMES[g], test: function (x) { return x === g; } }; }), function (a) { return a.g; }));
+    renderLetters(ids, sounds, P.confuse || {}, answers, now);
+  }
+
+  function buckets(answers, defs, keyOf) {
+    return defs.map(function (d) {
+      var xs = answers.filter(function (a) { return d.test(keyOf(a)); });
+      var ok = xs.filter(function (a) { return a.ok; }).length;
+      return { label: d.key, note: d.note || '', n: xs.length, ok: ok };
+    });
+  }
+
+  // ----- answers per day: stacked bars (right first time, missed)
+  function renderDaily(answers, now) {
+    var box = $('#daily'); box.innerHTML = '';
+    var days = [];
+    for (var i = 29; i >= 0; i--) { var t = now - i * DAY; days.push({ key: dayKey(t), t: t, ok: 0, miss: 0 }); }
+    var byKey = {}; days.forEach(function (d) { byKey[d.key] = d; });
+    answers.forEach(function (a) { var d = byKey[dayKey(a.t)]; if (d) { if (a.ok) d.ok++; else d.miss++; } });
+    var max = Math.max.apply(null, days.map(function (d) { return d.ok + d.miss; }));
+    var tbl = $('#dailyTbl .scroll');
+    if (!max) { box.innerHTML = '<div class="empty">No answers in the last 30 days yet. This fills in as she plays.</div>'; tbl.innerHTML = ''; $('#dailyTbl').hidden = true; return; }
+    $('#dailyTbl').hidden = false;
+    var W = 640, H = 200, L = 34, R = 6, T = 10, B = 24, cw = (W - L - R) / days.length, bw = Math.max(4, Math.min(16, cw - 4));
+    var step = niceStep(max), top = Math.ceil(max / step) * step;
+    var s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Answers per day, last 30 days' }, box);
+    var y = function (v) { return T + (H - T - B) * (1 - v / top); };
+    for (var g = 0; g <= top; g += step) {
+      svg('line', { x1: L, x2: W - R, y1: y(g), y2: y(g), stroke: 'var(--grid)', 'stroke-width': 1 }, s);
+      var lab = svg('text', { x: L - 6, y: y(g) + 4, 'text-anchor': 'end' }, s); lab.textContent = g;
+    }
+    var tip = tipFor(box);
+    days.forEach(function (d, i) {
+      var cx = L + cw * i + cw / 2, x = cx - bw / 2, tot = d.ok + d.miss;
+      if (d.ok) bar(s, x, y(d.ok), bw, y(0) - y(d.ok), 'var(--series-1)', !d.miss);
+      if (d.miss) bar(s, x, y(tot), bw, y(d.ok) - y(tot) - (d.ok ? 2 : 0), 'var(--series-2)', true);
+      if (i % 5 === 4 || i === days.length - 1) { var tl = svg('text', { x: cx, y: H - 6, 'text-anchor': 'middle' }, s); tl.textContent = new Date(d.t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); }
+      var hit = svg('rect', { x: L + cw * i, y: T, width: cw, height: H - T - B, fill: 'transparent' }, s);
+      var show = function (ev) {
+        var p = pointIn(box, ev), when = new Date(d.t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+        tip.show('<b>' + esc(when) + '</b><br>' + (tot ? d.ok + ' right first time, ' + d.miss + ' missed (' + pct(d.ok / tot) + ')' : 'Didn’t play'), p[0], p[1]);
+      };
+      hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show); hit.addEventListener('pointerleave', tip.hide);
+    });
+    tbl.innerHTML = '<table><thead><tr><th>Day</th><th class="num">Right first time</th><th class="num">Missed</th><th class="num">Share right</th></tr></thead><tbody>' +
+      days.filter(function (d) { return d.ok + d.miss; }).reverse().map(function (d) {
+        return '<tr><td>' + esc(new Date(d.t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })) + '</td><td class="num">' + d.ok + '</td><td class="num">' + d.miss + '</td><td class="num">' + pct(d.ok / (d.ok + d.miss)) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+  // A bar with a 4px rounded top (the end away from the baseline) and a square foot.
+  function bar(s, x, yTop, w, h, fill, roundTop) {
+    if (h <= 0) return;
+    var r = roundTop ? Math.min(4, h, w / 2) : 0;
+    var d = 'M' + x + ',' + (yTop + h) + 'V' + (yTop + r) + (r ? 'Q' + x + ',' + yTop + ' ' + (x + r) + ',' + yTop + 'H' + (x + w - r) + 'Q' + (x + w) + ',' + yTop + ' ' + (x + w) + ',' + (yTop + r) : 'H' + (x + w)) + 'V' + (yTop + h) + 'Z';
+    svg('path', { d: d, fill: fill }, s);
+  }
+  function niceStep(max) { var raw = max / 4, mag = Math.pow(10, Math.floor(Math.log10(Math.max(1, raw)))), n = raw / mag; return Math.max(1, (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * mag); }
+
+  // ----- share right, as horizontal bars (one series); too few answers are shown but marked
+  function renderBars(box, rows) {
+    box.innerHTML = '';
+    if (!rows.some(function (r) { return r.n; })) { box.innerHTML = '<div class="empty">Not enough answers yet.</div>'; return; }
+    var MIN = 10;
+    box.innerHTML = '<table><tbody>' + rows.map(function (r) {
+      var share = r.n ? r.ok / r.n : 0, enough = r.n >= MIN;
+      return '<tr><td style="width:38%"><b style="font-weight:600">' + esc(r.label) + '</b>' + (r.note ? '<div class="word">' + esc(r.note) + '</div>' : '') + '</td><td>' +
+        (r.n ? '<div class="meter"><div class="bar"><span style="width:' + Math.round(share * 100) + '%;' + (enough ? '' : 'opacity:.45') + '"></span></div><b>' + pct(share) + '</b></div>' +
+          '<div class="word">' + r.ok + ' of ' + r.n + (enough ? '' : ' · too few to judge yet') + '</div>' : '<span class="muted">Not played yet</span>') +
+        '</td></tr>';
+    }).join('') + '</tbody></table>';
+  }
+
+  // ----- one row per sound
+  function renderLetters(ids, sounds, confuse, answers, now) {
+    var t = $('#letters');
+    if (!ids.length) { t.innerHTML = '<tbody><tr><td class="empty">She hasn’t met any sounds yet.</td></tr></tbody>'; return; }
+    var days14 = []; for (var i = 13; i >= 0; i--) days14.push(dayKey(now - i * DAY));
+    var rows = ids.map(function (c) {
+      var s = sounds[c.id], known = s.m >= 0.8 && s.n >= 8 && (s.st || 0) >= 1;
+      var status = known ? ['known', 'Knows it'] : (s.n || 0) < 6 ? ['new', 'Just met'] : ['learning', 'Learning'];
+      var mix = Object.keys(confuse).filter(function (k) { return k.split('|').indexOf(c.id) >= 0; })
+        .map(function (k) { var p = k.split('|'); return { other: p[0] === c.id ? p[1] : p[0], n: confuse[k] }; })
+        .sort(function (a, b) { return b.n - a.n; }).slice(0, 2);
+      var reviewT = (s.last || now) + (s.st || 0) * DAY * Math.log(1 / 0.8);
+      // last 14 days: share right first time per day (dots; gaps = days she didn't see it)
+      var per = {}; answers.forEach(function (a) { if (a.tgt === c.id && a.t > now - 14 * DAY) { var k = dayKey(a.t); per[k] = per[k] || { n: 0, ok: 0 }; per[k].n++; if (a.ok) per[k].ok++; } });
+      return '<tr>' +
+        '<td><div class="letter" aria-label="' + esc(c.id) + '">' + esc(c.id) + '</div></td>' +
+        '<td><div style="font-weight:600">' + esc(c.word) + '</div><div class="status ' + status[0] + '">' + (known ? '✓ ' : '') + status[1] + '</div></td>' +
+        '<td><div class="meter"><div class="bar"><span style="width:' + Math.round((s.m || 0) * 100) + '%"></span></div><b>' + pct(s.m || 0) + '</b></div></td>' +
+        '<td class="num">' + (s.n ? (s.ok || 0) + ' / ' + s.n : '—') + '</td>' +
+        '<td>' + spark(days14, per) + '</td>' +
+        '<td class="num">' + fmtDays(s.st) + '</td>' +
+        '<td class="num">' + (s.st ? fmtWhen(reviewT) : '—') + '</td>' +
+        '<td>' + (mix.length ? mix.map(function (m) { return '<b style="font:700 16px Andika,Fredoka,sans-serif">' + esc(m.other) + '</b> <span class="muted">×' + m.n + '</span>'; }).join(', ') : '<span class="muted">—</span>') + '</td>' +
+        '</tr>';
+    });
+    t.innerHTML = '<thead><tr><th></th><th>Sound</th><th>How well she knows it</th><th class="num">Right / tries</th><th>Last 14 days</th><th class="num">Memory lasts</th><th class="num">Next review</th><th>Mixed up with</th></tr></thead><tbody>' + rows.join('') + '</tbody>';
+  }
+  // A small dot strip: one dot per day, height = share right; no dot = not practised that day.
+  function spark(days, per) {
+    var W = 112, H = 26, step = W / days.length, dots = '', any = false;
+    days.forEach(function (k, i) {
+      var p = per[k]; if (!p) return; any = true;
+      var y = 3 + (H - 6) * (1 - p.ok / p.n);
+      dots += '<circle cx="' + (i * step + step / 2).toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3" fill="var(--series-1)"><title>' + esc(k) + ': ' + p.ok + ' of ' + p.n + ' right</title></circle>';
+    });
+    if (!any) return '<span class="muted">Not practised</span>';
+    return '<svg class="spark" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><line x1="0" x2="' + W + '" y1="' + (H - 3) + '" y2="' + (H - 3) + '" stroke="var(--grid)"/>' + dots + '</svg>';
+  }
+
+  $('#refresh').addEventListener('click', load);
+  load();
+})();
+</script>
+</body>
+</html>

@@ -93,9 +93,18 @@ function progress(req, res) {
 // The answer log: devices send batches of answer events; each is appended with the time it arrived.
 function answers(req, res) {
   if (req.method === 'OPTIONS') return send(res, 204, '', CORS);
-  if (req.method !== 'POST') return json(res, 405, { error: 'method not allowed' });
+  if (req.method !== 'POST' && req.method !== 'GET') return json(res, 405, { error: 'method not allowed' });
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   if (limited(ip)) return json(res, 429, { error: 'slow down' });
+  // GET: the last 12 months of the log, for the grown-ups' progress report.
+  if (req.method === 'GET') {
+    try {
+      const files = fs.readdirSync(ANSWERS).filter(n => /^\d{4}-\d{2}\.jsonl$/.test(n)).sort().slice(-12);
+      const events = [];
+      files.forEach(f => fs.readFileSync(path.join(ANSWERS, f), 'utf8').split('\n').forEach(l => { if (l) try { events.push(JSON.parse(l)); } catch {} }));
+      return json(res, 200, { events });
+    } catch (e) { return json(res, 500, { error: 'could not read' }); }
+  }
   let size = 0; const chunks = [];
   req.on('data', c => { size += c.length; if (size > MAX_BODY) { json(res, 413, { error: 'too large' }); req.destroy(); } else chunks.push(c); });
   req.on('end', () => {
