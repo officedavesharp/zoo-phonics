@@ -653,6 +653,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       return this.tts && !this.ttsOff && !["device", "natasha"].includes(P.settings.voice);
     },
     say(raw) {
+      this.queue++;
       const id = ++this.cur, text = captionOf(raw);
       showCap(text);
       if (this.muted) return sleep(600 + text.length * 50);
@@ -719,9 +720,19 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       var _a2, _b2;
       return this.srcs.length > 0 || ((_b2 = (_a2 = this.tts) == null ? void 0 : _a2.active) == null ? void 0 : _b2.call(_a2)) && this.claudeOn() || "speechSynthesis" in window && speechSynthesis.speaking;
     },
+    // Like say(), but first let anything already playing finish. Taps (praise, a wrong answer, a letter sound)
+    // still use say() and speak at once; a newer sayAfter() or stop() cancels one that's still waiting.
+    queue: 0,
+    async sayAfter(text) {
+      const q = ++this.queue, t0 = Date.now();
+      while (this.speaking() && Date.now() - t0 < 8e3) await sleep(60);
+      if (q !== this.queue) return;
+      return this.say(text);
+    },
     stop() {
       var _a2, _b2;
       this.cur++;
+      this.queue++;
       this.halt();
       try {
         speechSynthesis.cancel();
@@ -866,8 +877,9 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     }
     chk();
   };
-  async function talk(text, max = 4500) {
-    await Promise.race([Voice.say(text), sleep(max)]);
+  const finish = (p) => Promise.race([Promise.resolve(p), sleep(12e3)]);
+  async function talk(text) {
+    await finish(Voice.sayAfter(text));
     chk();
   }
   let lastPrompt = "Tap Play to start!";
@@ -881,7 +893,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   });
   function ask(text, repeatText) {
     lastPrompt = repeatText || text;
-    return Voice.say(text);
+    return Voice.sayAfter(text);
   }
   function record(id, ok, w = 1) {
     var _a2;
@@ -1603,24 +1615,30 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     const tapTxt = "Tap the letter and say ".concat(snd(T), "!");
     ask(tapTxt);
     await new Promise((resolve) => {
-      let taps = 0, next = null;
-      const showNext = () => {
-        if (next || !live()) return;
-        next = obj("go", SVG.arrow, 82, 72, 10);
-        popIn(next);
-        next.onpointerdown = (e) => {
-          e.stopPropagation();
-          resolve();
-        };
+      let busy = false, t;
+      const arm = () => {
+        clearTimeout(t);
+        t = setTimeout(() => {
+          if (!live() || busy) return;
+          if (idleOK()) {
+            ask(tapTxt);
+            card.classList.add("hint");
+          }
+          arm();
+        }, 9e3);
       };
-      card.onpointerdown = () => {
-        taps++;
+      arm();
+      card.onpointerdown = async (e) => {
+        e.preventDefault();
+        if (busy || !live()) return;
+        busy = true;
+        clearTimeout(t);
+        card.classList.remove("hint");
         card.animate([{ transform: "scale(1) rotate(0deg)" }, { transform: "scale(1.12) rotate(-4deg)" }, { transform: "scale(1) rotate(0deg)" }], { duration: 400 });
-        Voice.say("".concat(snd(T), "!"));
-        sfx.pop();
-        if (taps === 2) showNext();
+        await finish(Voice.sayAfter("".concat(snd(T), "!")));
+        await sleep(350);
+        resolve();
       };
-      setTimeout(showNext, 9e3);
     });
     chk();
   }
@@ -1649,7 +1667,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   function sayIfRecorded(text, isPrompt) {
     if (!Voice.builtIn() || clipParts(text).every((p) => CLIPS[p])) {
       if (isPrompt) lastPrompt = text;
-      return Voice.say(text);
+      return Voice.sayAfter(text);
     }
     if (isPrompt) lastPrompt = "";
     showCap(text);
@@ -1679,8 +1697,8 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
           t.classList.add("picked");
           sfx.good();
           const name = PICKS.find((p) => p[0] === t.dataset.game)[1] + "!";
-          sayIfRecorded(name);
-          setTimeout(() => resolve(t.dataset.game), 900);
+          const said = sayIfRecorded(name);
+          Promise.all([finish(said), sleep(800)]).then(() => resolve(t.dataset.game));
         };
       });
     }).then((g) => {
@@ -1725,7 +1743,6 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     const [em, name] = ANIMALS[idx];
     const card = obj("prize", '<span class="em">'.concat(em, "</span>"), 50, 50, 24);
     setH(card, 24);
-    card.style.cursor = "default";
     popIn(card);
     const b = el("div", "banner");
     b.textContent = "Lesson done!";
@@ -1733,13 +1750,23 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     $("#layer").append(b);
     confetti(90);
     sfx.win();
-    await talk("You did it! ⟦z:".concat(name, "⟧"), 5500);
-    const go = obj("go", SVG.arrow, 82, 72, 10);
-    popIn(go);
-    await new Promise((r) => {
-      go.onpointerdown = r;
-      setTimeout(r, 2e4);
-    });
+    let tapped = false;
+    card.onpointerdown = (e) => {
+      e.preventDefault();
+      tapped = true;
+    };
+    await talk("You did it! ⟦z:".concat(name, "⟧"));
+    if (!tapped) {
+      card.classList.add("hint");
+      await new Promise((r) => {
+        card.onpointerdown = (e) => {
+          e.preventDefault();
+          r();
+        };
+        setTimeout(r, 2e4);
+      });
+    }
+    await sleep(300);
     chk();
     L = null;
     RUN++;
