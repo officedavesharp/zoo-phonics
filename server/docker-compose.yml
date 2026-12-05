@@ -1,0 +1,31 @@
+# On the server, from /opt/zoo-phonics:  docker compose -f server/docker-compose.yml up -d --build
+# Public HTTPS comes from the giveaway bot's Caddy, which proxies zoo.89-167-87-128.sslip.io to this container
+# over the giveaway-bot_default network. Nothing is published on the host except a loopback port for checks.
+name: zoo-phonics
+services:
+  zoophonics:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    container_name: zoophonics
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8096:8080"
+    volumes:
+      - ./data:/data
+    mem_limit: 128m
+    cpus: 0.25
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }
+    networks: [giveaway]
+
+networks:
+  giveaway:
+    name: giveaway-bot_default
+    external: true
