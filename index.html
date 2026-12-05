@@ -27,6 +27,8 @@ html,body{height:100%;margin:0}
 body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #wrap{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center}
 #stage{position:relative;overflow:hidden;background:#bfe9ff;border-radius:calc(var(--u)*1);box-shadow:0 10px 40px #0006;font-size:calc(var(--u)*1.6);touch-action:none;width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16));--u:calc(min(100vw,calc(100vh*16/9))/100)}
+/* A screen squarer than the game (iPad): the spare space above and below carries on the sky and the grass. */
+@media (max-aspect-ratio:16/9){body{background:#5db546;background:linear-gradient(#7fd0ff 50%,#5db546 50%)}#stage{border-radius:0;box-shadow:none}}
 @supports (height:100dvh){#stage{width:min(100vw,calc(100dvh*16/9));height:min(100dvh,calc(100vw*9/16));--u:calc(min(100vw,calc(100dvh*16/9))/100)}}
 #err{position:fixed;left:16px;right:16px;bottom:16px;z-index:200;background:#fff;color:#2b2340;border:3px solid #e2543a;border-radius:12px;padding:12px 16px;font:15px/1.4 system-ui,sans-serif;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
 .screen{position:absolute;top:0;right:0;bottom:0;left:0}
@@ -227,7 +229,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     return e;
   };
   const LEGACY = /[?&]legacy\b/.test(location.search);
-  const BUILD = "05 Dec 2026, 19:15";
+  const BUILD = "05 Dec 2026, 19:17";
   if (!window.PointerEvent || LEGACY) {
     const fire = (type, ev) => {
       const pt = ev.changedTouches && ev.changedTouches[0] || ev;
@@ -2401,6 +2403,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   function fit() {
     const w = innerWidth, h = innerHeight;
     $("#turn").hidden = !(w > 0 && h > w * 1.05);
+    if (h > 0) $("#wrap").style.height = h + "px";
   }
   function start(data) {
     var _a2, _b2, _c2;
@@ -2408,6 +2411,8 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     fit();
     addEventListener("resize", fit);
     addEventListener("orientationchange", fit);
+    addEventListener("pageshow", fit);
+    [250, 1e3, 2500].forEach((ms) => setTimeout(fit, ms));
     Voice.init();
     holdButton($("#gear"), 1200, openParent);
     $("#stage").onpointerdown = sceneryToy;
