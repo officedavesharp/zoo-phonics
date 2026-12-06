@@ -243,7 +243,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   const LEGACY = /[?&]legacy\b/.test(location.search);
   const STANDALONE = !!navigator.standalone || /[?&]standalone\b/.test(location.search);
   if (STANDALONE) document.documentElement.classList.add("standalone");
-  const BUILD = "06 Dec 2026, 15:37";
+  const BUILD = "06 Dec 2026, 15:40";
   if (!window.PointerEvent || LEGACY) {
     const fire = (type, ev) => {
       const pt = ev.changedTouches && ev.changedTouches[0] || ev;
@@ -397,16 +397,17 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   const ANIMALS = [["🦁", "lion"], ["🐘", "elephant"], ["🦒", "giraffe"], ["🐨", "koala"], ["🦓", "zebra"], ["🐼", "panda"], ["🦘", "kangaroo"], ["🐧", "penguin"], ["🐒", "monkey"], ["🦛", "hippo"], ["🦩", "flamingo"], ["🐯", "tiger"], ["🐊", "crocodile"], ["🦜", "parrot"], ["🐢", "turtle"], ["🦍", "gorilla"], ["🦏", "rhino"], ["🐫", "camel"], ["🦭", "seal"], ["🦥", "sloth"], ["🦦", "otter"], ["🐆", "leopard"], ["🦔", "hedgehog"], ["🦙", "llama"]];
   const PRAISE = ["Yes!", "Great job!", "You got it!", "Well done!", "Super!", "Brilliant!", "Hooray!"];
   const KEY = "zooPhonics.v2";
-  const DEFAULT = () => ({ v: 1, updatedAt: 0, lessons: 0, stickers: [], stickerEpoch: 0, treatsEarned: 0, treatsUsed: 0, sounds: {}, confuse: {}, lastGame: "", settings: { voice: "natasha", devVoice: "", rate: 0.9, perGame: 1, games: 1, rv: 1 } });
+  const DEFAULT = () => ({ v: 1, updatedAt: 0, lessons: 0, stickers: [], stickerEpoch: 0, treatsEarned: 0, treatsUsed: 0, sounds: {}, confuse: {}, lastGame: "", settings: { voice: "natasha", devVoice: "", rate: 0.9, perGame: 2, games: 1, rv: 2 } });
   function normalize(d) {
     const D = DEFAULT();
     if (!d || typeof d !== "object") return D;
     const o = { ...D, ...d };
     o.settings = { ...D.settings, ...d.settings && typeof d.settings === "object" ? d.settings : {} };
-    if (!(d.settings && d.settings.rv >= 1)) {
-      o.settings.perGame = 1;
-      o.settings.games = 1;
-      o.settings.rv = 1;
+    const rv = d.settings && +d.settings.rv || 0;
+    if (rv < 1) o.settings.games = 1;
+    if (rv < 2) {
+      o.settings.perGame = 2;
+      o.settings.rv = 2;
     }
     o.sounds = d.sounds && typeof d.sounds === "object" ? d.sounds : {};
     o.stickers = Array.isArray(d.stickers) ? d.stickers.filter((n) => Number.isInteger(n) && n >= 0 && n < ANIMALS.length) : [];
