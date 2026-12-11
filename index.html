@@ -155,8 +155,8 @@ body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-seri
 .fmore{position:absolute;margin-top:-.5em;font:700 calc(var(--u)*1.8)/1 Fredoka,sans-serif;color:#fff;z-index:5;-webkit-text-stroke:calc(var(--u)*.3) var(--ink);paint-order:stroke fill}
 #turn{position:fixed;left:0;right:0;margin:0 auto;width:-webkit-fit-content;width:fit-content;bottom:16px;background:#fff;color:var(--ink);padding:10px 16px;border-radius:99px;font:600 15px/1.2 Fredoka,sans-serif;z-index:70;box-shadow:0 4px 0 #0002}
 /* parent panel: a normal page, not scaled */
-#parent{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;background:#1b3d24cc;display:grid;place-items:center;padding:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-user-select:text;user-select:text}
-.pp{background:#fffdf5;width:min(980px,100%);max-height:100%;overflow:auto;border-radius:18px;padding:22px 24px 28px;font:16px/1.5 Fredoka,system-ui,sans-serif;color:var(--ink);box-shadow:0 20px 60px #0006}
+#parent{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;background:#1b3d24cc;display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-user-select:text;user-select:text}
+.pp{background:#fffdf5;width:100%;max-width:980px;margin:0 auto;border-radius:18px;padding:22px 24px 28px;font:16px/1.5 Fredoka,system-ui,sans-serif;color:var(--ink);box-shadow:0 20px 60px #0006}
 .pp header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .pp h2{margin:0;font-size:32px;line-height:1.05}
 .pp h3{margin:22px 0 8px;font-size:20px}
@@ -243,7 +243,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   const LEGACY = /[?&]legacy\b/.test(location.search);
   const STANDALONE = !!navigator.standalone || /[?&]standalone\b/.test(location.search);
   if (STANDALONE) document.documentElement.classList.add("standalone");
-  const BUILD = "06 Dec 2026, 15:40";
+  const BUILD = "11 Dec 2026, 17:27";
   if (!window.PointerEvent || LEGACY) {
     const fire = (type, ev) => {
       const pt = ev.changedTouches && ev.changedTouches[0] || ev;
@@ -409,6 +409,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       o.settings.perGame = 2;
       o.settings.rv = 2;
     }
+    o.settings.voice = "natasha";
     o.sounds = d.sounds && typeof d.sounds === "object" ? d.sounds : {};
     o.stickers = Array.isArray(d.stickers) ? d.stickers.filter((n) => Number.isInteger(n) && n >= 0 && n < ANIMALS.length) : [];
     o.lessons = Number.isFinite(+d.lessons) ? +d.lessons : 0;
@@ -1745,12 +1746,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     const spots = shuffle([[36, 56], [64, 56], [33, 76], [67, 76], [43, 89], [57, 89], [50, 48]]);
     const pens = ids.map((id, i) => {
       const d = obj("peng", SVG.peng, spots[i][0], spots[i][1], 8);
-      const g = glyph(d, id);
-      d._pic = S(id).n >= 6;
-      if (d._pic) {
-        g.textContent = byId[id].pic;
-        g.classList.add("picg");
-      }
+      d.dataset.id = id;
       d._home = spots[i];
       d._miss = 0;
       d.style.zIndex = Math.round(spots[i][1]);
@@ -1781,10 +1777,6 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
           carry = g.o;
           carry.classList.add("carried");
           sfx.pop();
-          const D = byId[carry.dataset.id];
-          const t = "This penguin says ".concat(snd(D), ". Which pool?");
-          lastPrompt = t;
-          Voice.say(t);
         } else {
           if (!carry) {
             Voice.say("Tap a penguin first!");
@@ -1793,10 +1785,10 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
           const d = carry, D = byId[d.dataset.id], pool = g.o;
           carry = null;
           d.classList.remove("carried", "walk");
-          logEvent({ tgt: D.id, pick: pool.dataset.id, opts: pools.map((p) => p.dataset.id), ok: pool.dataset.id === D.id, try: d._miss + 1, mode: d._pic ? "picture" : "letter" });
+          logEvent({ tgt: D.id, pick: pool.dataset.id, opts: pools.map((p) => p.dataset.id), ok: pool.dataset.id === D.id, try: d._miss + 1, mode: "sound" });
           if (pool.dataset.id === d.dataset.id) {
             d._in = true;
-            record(D.id, d._miss === 0, d._pic ? { k: 2 } : { k: 2, w: 0.15 });
+            record(D.id, d._miss === 0, { k: 2 });
             sfx.good();
             d.classList.add("swim");
             d.style.zIndex = 4;
@@ -1815,7 +1807,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
             } else lastPrompt = "Tap another penguin!";
           } else {
             d._miss++;
-            if (d._pic) penalize(pool.dataset.id, 0.35, null, d._miss === 1 ? D.id : null);
+            penalize(pool.dataset.id, 0.35, null, d._miss === 1 ? D.id : null);
             flyTo(d, d._home[0], d._home[1], 600, 10);
             wrong("Oops! This penguin says ".concat(snd(D), ". Find the ").concat(snd(D), " pool!"));
             if (d._miss >= 2) pools.forEach((p) => p._sign.classList.toggle("hint", p.dataset.id === D.id));
@@ -1829,6 +1821,9 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
         const r = lay.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
         const pg = e.target.closest(".peng"), pl = e.target.closest(".pool") || ((_a2 = e.target.closest(".sign")) == null ? void 0 : _a2._pool);
         if (pg && !pg._in) {
+          const t = "This penguin says ".concat(snd(byId[pg.dataset.id]), ". Which pool?");
+          lastPrompt = t;
+          Voice.say(t);
           goal = { type: "peng", o: pg };
           tx = pg._x + (pg._x > px ? -6 : 6);
           ty = pg._y - 3;
@@ -2425,45 +2420,11 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     const pn = $("#parent");
     pn.hidden = false;
     const ids = introduced(), known = ids.filter((id) => isKnown(S(id))).length, nx = nextLocked();
-    const voiceOpts = [["airy", "Claude voice: Airy"], ["buttery", "Claude voice: Buttery"], ["rounded", "Claude voice: Rounded"], ["glassy", "Claude voice: Glassy"]];
     const rows = CURRICULUM.map((c) => {
       const s = S(c.id), [cls, lab] = status(s);
       return '<tr><td class="g">'.concat(c.id, "</td><td>").concat(c.pic, " ").concat(c.word, '</td><td><span class="chip ').concat(cls, '">').concat(lab, '</span></td><td><div class="bar"><i style="width:').concat(Math.round(s.m * 100), '%"></i></div></td><td>').concat(s.ok, "/").concat(s.n, "</td><td>").concat(s.intro ? fmtDays(s.st) : "–", "</td><td>").concat(s.intro && s.n ? ago(s.due) : "–", "</td><td>").concat(mixups(c.id), '</td><td><button class="btn sm" data-hear="').concat(c.id, '">Hear</button> ').concat(isKnown(s) ? "" : '<button class="btn sm" data-know="'.concat(c.id, '">She knows it</button>'), "</td></tr>");
     }).join("");
-    pn.innerHTML = '<div class="pp" role="dialog" aria-label="Grown-ups">\n    <header><h2>Grown-ups</h2><button class="btn primary" id="ppDone">Back to the zoo</button></header>\n    <p class="sum">'.concat(P.lessons, " lessons played (next zoo animal in ").concat(PER_ANIMAL - P.lessons % PER_ANIMAL, ") · ").concat(ids.length, " sounds introduced · ").concat(known, " known. ").concat(nx ? "Next new sound: <b>".concat(nx.id, "</b> (").concat(nx.word, ").") : ids.length < CURRICULUM.length ? "Two-letter sounds unlock once all 26 single letters are known." : "Every sound is unlocked.", '</p>\n    <h3>Settings</h3>\n    <div class="sets">\n      <label for="setVoice">Voice<select id="setVoice"><option value="natasha">Our recorded voice (built in)</option><option value="device">This device\'s voice</option>').concat(Voice.tts ? voiceOpts.map(([v, l]) => '<option value="'.concat(v, '">').concat(l, "</option>")).join("") : "", '</select></label>\n      <label for="setDev">Device voice<select id="setDev"><option value="">Best Australian female (auto)</option></select></label>\n      <label for="setRate">Speaking speed<input id="setRate" type="range" min="0.7" max="1.1" step="0.05"></label>\n      <label for="setPer">Questions per game<select id="setPer">').concat([1, 2, 3, 4, 5, 6].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n      <label for="setGames">Rounds per lesson<select id="setGames">').concat([1, 2, 3, 4, 5].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n    </div>\n    <p><button class="btn sm" id="testVoice">Test the voice</button> <span id="voiceNote" class="how"></span></p>\n    <p class="how">Version: <b>').concat(BUILD === "dev" ? "Claude page" : BUILD, '</b> <button class="btn sm" id="getLatest">Get the latest version</button></p>\n    <h3>Saving</h3>\n    <div id="syncBox"></div>\n    <h3>Her sounds</h3>\n    <p class="how">Charts of how she\'s doing over time, when she plays best and what she mixes up: <a class="btn sm" href="').concat(REPORT_URL, '" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;min-height:0">Open the progress report</a></p>\n    <div class="tbl"><table><thead><tr><th>Sound</th><th>Keyword</th><th>Status</th><th>Mastery</th><th>Right first time</th><th>Memory lasts</th><th>Next review</th><th>Mixed up with</th><th></th></tr></thead><tbody>').concat(rows, '</tbody></table></div>\n    <h3>How it decides what to teach</h3>\n    <p class="how">Only the first tap of each question counts, and how much it counts depends on the question: a right answer from 2 choices could be a lucky guess, so it counts less than one from 4, and a quick tap counts more than a slow one or one after the question was repeated. A wrong pick also lowers the letter she picked a little, and the game remembers which letters she mixes up: it keeps them apart while either is shaky, then puts them side by side once both are fairly solid.</p><p class="how">Each letter has a memory strength (the "Memory lasts" column). Remembering a letter after a gap makes it stronger, and more so the longer the gap; a poor lesson weakens it. Letters come back for review just before she\'d likely forget them. Each lesson focuses on the three letters that most need work (new, shaky or fading). A new letter comes back after 1, 3 and 6 questions, next to letters she knows well. If mistakes pile up late in a lesson, it finishes early with the celebration, and those tired mistakes count less.</p><p class="how">In the penguin game each penguin shows its letter while the letter is new (that\'s only shape matching, so it barely counts). After 6 tries it shows the picture instead (🐍), so she matches the penguin\'s sound to a pool\'s letter, which counts fully.</p><p class="how">A new letter arrives when every letter so far has had 6 tries, no more than one is shaky, and fewer than 4 are still being learned. A letter still shaky after 20 tries stops holding new ones back. Two-letter sounds (sh, ch, ee…) wait until all 26 single letters are known. Every answer is also logged on our server so the game can be tuned. Progress is saved on this device').concat(cloudRef ? " and to your Claude account, so it follows you between devices" : Sync.off ? "" : " and on our server, so every device that plays shares it", '.</p>\n    <h3>Start again</h3>\n    <p><button class="btn danger" id="reset">Erase all progress</button></p>\n  </div>');
-    const sv = $("#setVoice");
-    sv.value = P.settings.voice;
-    if (!sv.value) sv.value = "natasha";
-    sv.onchange = () => {
-      P.settings.voice = sv.value;
-      save();
-    };
-    const sd = $("#setDev");
-    Voice.englishVoices().forEach((v) => {
-      const o = document.createElement("option");
-      o.value = v.name;
-      o.textContent = "".concat(v.name, " (").concat(v.lang, ")");
-      sd.append(o);
-    });
-    sd.value = P.settings.devVoice || "";
-    if (sd.value !== (P.settings.devVoice || "")) sd.value = "";
-    const note = () => {
-      const d = Voice.dev;
-      $("#voiceNote").textContent = !d ? "No English voice found on this device." : /en[-_]AU/i.test(d.lang) ? "Using ".concat(d.name, ".") : "Using ".concat(d.name, ". No Australian voice on this device: on Windows open this in Microsoft Edge (Natasha); on iPad add Settings › Accessibility › Spoken Content › Voices › English › Karen (Enhanced).");
-    };
-    note();
-    sd.onchange = () => {
-      P.settings.devVoice = sd.value;
-      Voice.pickDevice();
-      save();
-      note();
-    };
-    const sr = $("#setRate");
-    sr.value = P.settings.rate;
-    sr.onchange = () => {
-      P.settings.rate = +sr.value;
-      save();
-    };
+    pn.innerHTML = '<div class="pp" role="dialog" aria-label="Grown-ups">\n    <header><h2>Grown-ups</h2><button class="btn primary" id="ppDone">Back to the zoo</button></header>\n    <p class="sum">'.concat(P.lessons, " lessons played (next zoo animal in ").concat(PER_ANIMAL - P.lessons % PER_ANIMAL, ") · ").concat(ids.length, " sounds introduced · ").concat(known, " known. ").concat(nx ? "Next new sound: <b>".concat(nx.id, "</b> (").concat(nx.word, ").") : ids.length < CURRICULUM.length ? "Two-letter sounds unlock once all 26 single letters are known." : "Every sound is unlocked.", '</p>\n    <h3>Settings</h3>\n    <div class="sets">\n      <label for="setPer">Questions per game<select id="setPer">').concat([1, 2, 3, 4, 5, 6].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n      <label for="setGames">Rounds per lesson<select id="setGames">').concat([1, 2, 3, 4, 5].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n    </div>\n    <p class="how">Version: <b>').concat(BUILD === "dev" ? "Claude page" : BUILD, '</b> <button class="btn sm" id="getLatest">Get the latest version</button></p>\n    <h3>Saving</h3>\n    <div id="syncBox"></div>\n    <h3>Her sounds</h3>\n    <p class="how">Charts of how she\'s doing over time, when she plays best and what she mixes up: <a class="btn sm" href="').concat(REPORT_URL, '" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;min-height:0">Open the progress report</a></p>\n    <div class="tbl"><table><thead><tr><th>Sound</th><th>Keyword</th><th>Status</th><th>Mastery</th><th>Right first time</th><th>Memory lasts</th><th>Next review</th><th>Mixed up with</th><th></th></tr></thead><tbody>').concat(rows, '</tbody></table></div>\n    <h3>How it decides what to teach</h3>\n    <p class="how">Only the first tap of each question counts, and how much it counts depends on the question: a right answer from 2 choices could be a lucky guess, so it counts less than one from 4, and a quick tap counts more than a slow one or one after the question was repeated. A wrong pick also lowers the letter she picked a little, and the game remembers which letters she mixes up: it keeps them apart while either is shaky, then puts them side by side once both are fairly solid.</p><p class="how">Each letter has a memory strength (the "Memory lasts" column). Remembering a letter after a gap makes it stronger, and more so the longer the gap; a poor lesson weakens it. Letters come back for review just before she\'d likely forget them. Each lesson focuses on the three letters that most need work (new, shaky or fading). A new letter comes back after 1, 3 and 6 questions, next to letters she knows well. If mistakes pile up late in a lesson, it finishes early with the celebration, and those tired mistakes count less.</p><p class="how">In the penguin game the penguins have nothing on them: tapping one makes it say its sound, and she takes it to the pool with that letter.</p><p class="how">A new letter arrives when every letter so far has had 6 tries, no more than one is shaky, and fewer than 4 are still being learned. A letter still shaky after 20 tries stops holding new ones back. Two-letter sounds (sh, ch, ee…) wait until all 26 single letters are known. Every answer is also logged on our server so the game can be tuned. Progress is saved on this device').concat(cloudRef ? " and to your Claude account, so it follows you between devices" : Sync.off ? "" : " and on our server, so every device that plays shares it", '.</p>\n    <h3>Start again</h3>\n    <p><button class="btn danger" id="reset">Erase all progress</button></p>\n  </div>');
     const sp = $("#setPer");
     sp.value = String(P.settings.perGame);
     sp.onchange = () => {
@@ -2476,7 +2437,6 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       P.settings.games = +sg.value;
       save();
     };
-    $("#testVoice").onclick = () => Voice.say("Hop to ".concat(snd(byId.s), ", ").concat(like(byId.s)));
     $("#getLatest").onclick = async () => {
       $("#getLatest").textContent = "Loading…";
       try {
