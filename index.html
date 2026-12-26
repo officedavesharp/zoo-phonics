@@ -113,15 +113,8 @@ body{background:#2c6e3c;color:var(--ink);font-family:Fredoka,system-ui,sans-seri
 @keyframes yawn{0%,80%,100%{transform:scale(1,1)}87%,93%{transform:scale(1.05,2.4)}}
 .zooHot{position:absolute;left:77%;top:28%;width:17%;height:33%;z-index:4;cursor:pointer}
 .nextAnimal{position:absolute;width:calc(var(--u)*9);height:calc(var(--u)*9);margin:calc(var(--u)*-4.5) 0 0 calc(var(--u)*-4.5);border-radius:50%;background:#ffffffb0;border:calc(var(--u)*.5) dashed var(--sun);display:grid;place-items:center;z-index:4;cursor:pointer;box-shadow:0 calc(var(--u)*.5) 0 #0003}
-.nextAnimal span,.starRow .an span{font-size:calc(var(--u)*5.5);line-height:1;-webkit-filter:brightness(0);filter:brightness(0);opacity:.45}
-.starRow{position:absolute;left:0;right:0;top:82%;display:flex;justify-content:center;align-items:center;z-index:6;pointer-events:none}
-.starRow i{width:calc(var(--u)*4.4);height:calc(var(--u)*4.4);margin:0 calc(var(--u)*.6);border-radius:50%;background:#ffffffb0;border:calc(var(--u)*.4) solid #fff;display:grid;place-items:center;box-shadow:0 calc(var(--u)*.4) 0 #0003}
-.starRow i.on{background:var(--sun)}
-.starRow i svg{width:62%}
-.starRow i.an{width:calc(var(--u)*6.5);height:calc(var(--u)*6.5);border-style:dashed;border-color:var(--sun);margin-left:calc(var(--u)*1.4)}
-.starRow .an span{font-size:calc(var(--u)*4)}
-.treat{position:absolute;font-size:calc(var(--u)*4.6);line-height:1;margin:-.5em 0 0 -.5em;z-index:30;cursor:grab;animation:bob 2.4s ease-in-out infinite;animation-delay:var(--d,0s)}
-.treat.held{animation:none;z-index:50;font-size:calc(var(--u)*5.8)}
+.nextAnimal span{font-size:calc(var(--u)*5.5);line-height:1;-webkit-filter:brightness(0);filter:brightness(0);opacity:.45}
+.treat{position:absolute;font-size:calc(var(--u)*4.6);line-height:1;margin:-.5em 0 0 -.5em;z-index:30;cursor:pointer;animation:bob 2.4s ease-in-out infinite;animation-delay:var(--d,0s)}
 .treatMore{position:absolute;margin:-.7em 0 0 -.7em;font:700 calc(var(--u)*2)/1 Fredoka,sans-serif;color:var(--ink);background:#fff;border-radius:99px;padding:.35em .6em;z-index:30;pointer-events:none}
 .treatBadge{position:absolute;right:-4%;top:-12%;background:#fff;border-radius:99px;padding:.2em .45em;font-size:calc(var(--u)*2.8);line-height:1;box-shadow:0 calc(var(--u)*.3) 0 #0002;animation:bob 2s ease-in-out infinite;white-space:nowrap;pointer-events:none}
 .treatBadge b{font:700 calc(var(--u)*2.1)/1 Fredoka,sans-serif;color:var(--ink);margin-left:.25em;vertical-align:middle}
@@ -243,7 +236,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   const LEGACY = /[?&]legacy\b/.test(location.search);
   const STANDALONE = !!navigator.standalone || /[?&]standalone\b/.test(location.search);
   if (STANDALONE) document.documentElement.classList.add("standalone");
-  const BUILD = "11 Dec 2026, 17:27";
+  const BUILD = "26 Dec 2026, 09:12";
   if (!window.PointerEvent || LEGACY) {
     const fire = (type, ev) => {
       const pt = ev.changedTouches && ev.changedTouches[0] || ev;
@@ -274,10 +267,6 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     };
     document.addEventListener("touchstart", (e) => fire("pointerdown", e), { capture: true, passive: false });
     document.addEventListener("touchend", (e) => fire("pointerup", e), { capture: true, passive: false });
-    document.addEventListener("touchmove", (e) => {
-      if (window._zooDrag && e.cancelable) e.preventDefault();
-      fire("pointermove", e);
-    }, { capture: true, passive: false });
     document.addEventListener("touchcancel", (e) => fire("pointercancel", e), { capture: true });
   }
   if (!Element.prototype.animate || typeof Animation === "undefined" || !("finished" in Animation.prototype) || LEGACY) {
@@ -986,9 +975,9 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     Voice.stop();
     bonk();
     const id = ++wrongSeq;
-    setTimeout(() => {
-      if (id === wrongSeq && live()) Voice.say(text);
-    }, 260);
+    hold(sleep(260).then(() => {
+      if (id === wrongSeq && live()) return Voice.say(text);
+    }));
   }
   const sfx = {
     good: () => tone([660, 880, 1320], 0.08),
@@ -1020,11 +1009,20 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   };
   const finish = (p) => Promise.race([Promise.resolve(p), sleep(12e3)]);
   async function talk(text) {
-    await finish(Voice.sayAfter(text));
+    await hold(Voice.sayAfter(text));
     chk();
   }
+  let telling = false, tellSeq = 0;
+  const locked = () => telling && (!actx || actx.state === "running");
+  function hold(p) {
+    const id = ++tellSeq;
+    telling = true;
+    return finish(p).then(() => {
+      if (id === tellSeq) telling = false;
+    });
+  }
   let lastPrompt = "Tap Play to start!";
-  let idleCount = 0;
+  let idleCount = 0, idleTimer;
   const idleOK = () => !document.hidden && ++idleCount <= 3;
   document.addEventListener("pointerdown", () => {
     idleCount = 0;
@@ -1036,9 +1034,12 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     lastPrompt = repeatText || text;
     askPending = true;
     const p = Voice.sayAfter(text);
-    Promise.resolve(p).then(() => {
-      askPending = false;
-      askDoneAt = performance.now();
+    const id = ++askSeq;
+    hold(p).then(() => {
+      if (id === askSeq) {
+        askPending = false;
+        askDoneAt = performance.now();
+      }
     });
     return p;
   }
@@ -1059,7 +1060,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     } catch {
     }
   }
-  let askDoneAt = 0, askPending = false;
+  let askDoneAt = 0, askPending = false, askSeq = 0;
   function speedCredit(rtMs, idles) {
     let c = rtMs <= 3e3 ? 1 : rtMs >= 9e3 ? 0.6 : 1 - 0.4 * (rtMs - 3e3) / 6e3;
     if (idles >= 2) c = Math.min(c, 0.3);
@@ -1075,6 +1076,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     else w *= (1 + Math.max(0, 1 / k - 0.25)) * (L.tired ? 0.5 : 1);
     s.n += 1;
     if (ok) s.ok += 1;
+    else L.slips = (L.slips || 0) + 1;
     s.m += 0.25 * w * ((ok ? 1 : 0) - s.m);
     s.seen = Date.now();
     const t = (_a2 = L.tally)[id] || (_a2[id] = { n: 0, ok: 0 });
@@ -1526,6 +1528,8 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
         e.preventDefault();
         e.stopPropagation();
         if (a._busy) return;
+        const t = Array.from(document.querySelectorAll("#layer .treat")).find((x2) => !x2._busy);
+        if (t) return feed(t, a, animals);
         a._busy = true;
         const moves = [
           () => a.animate([0, -45, 0, -25, 0].map((v) => ({ transform: "translateY(".concat(v, "%)") })), { duration: 800, easing: "ease-out" }),
@@ -1551,7 +1555,9 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   const treatsLeft = () => Math.max(0, P.treatsEarned - P.treatsUsed);
   let nextFed = 0;
   function layoutTreats(animals) {
-    document.querySelectorAll("#layer .treat, #layer .treatMore").forEach((t) => t.remove());
+    document.querySelectorAll("#layer .treat, #layer .treatMore").forEach((t) => {
+      if (!t._busy) t.remove();
+    });
     const n = treatsLeft(), show = Math.min(8, n);
     for (let i = 0; i < show; i++) {
       const t = el("div", "treat", foodFor(P.treatsUsed + i)), x = 20 + i * 6.5, y = 31;
@@ -1560,7 +1566,11 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       t._x = x;
       t._y = y;
       t.style.setProperty("--d", (-i * 0.3).toFixed(1) + "s");
-      t.onpointerdown = (e) => dragTreat(e, t, animals);
+      t.onpointerdown = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!t._busy && animals.length) feed(t, animals[nextFed++ % animals.length], animals);
+      };
       $("#layer").append(t);
     }
     if (n > show) {
@@ -1570,57 +1580,13 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       $("#layer").append(m);
     }
   }
-  function dragTreat(e, t, animals) {
-    e.preventDefault();
-    e.stopPropagation();
-    if (t._busy || window._zooDrag || !animals.length) return;
-    const r = $("#layer").getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
-    let moved = false;
-    window._zooDrag = true;
-    t.classList.add("held");
-    const move = (ev) => {
-      if (ev.clientX == null) return;
-      if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) > 10) moved = true;
-      t.style.left = (ev.clientX - r.left) / r.width * 100 + "%";
-      t.style.top = (ev.clientY - r.top) / r.height * 100 + "%";
-    };
-    const up = (ev) => {
-      document.removeEventListener("pointermove", move);
-      document.removeEventListener("pointerup", up);
-      document.removeEventListener("pointercancel", up);
-      window._zooDrag = false;
-      t.classList.remove("held");
-      let target = null;
-      if (!moved) target = animals[nextFed++ % animals.length];
-      else if (ev.clientX != null) {
-        let best = 1e9;
-        animals.forEach((a) => {
-          const b = a.getBoundingClientRect(), d = Math.hypot(ev.clientX - (b.left + b.width / 2), ev.clientY - (b.top + b.height / 2));
-          if (d < b.width && d < best) {
-            best = d;
-            target = a;
-          }
-        });
-      }
-      if (target) feed(t, target, animals);
-      else {
-        t._busy = true;
-        const a = t.animate([{ left: t.style.left, top: t.style.top }, { left: t._x + "%", top: t._y + "%" }], { duration: 350, easing: "ease-out" });
-        t.style.left = t._x + "%";
-        t.style.top = t._y + "%";
-        a.finished.then(() => {
-          t._busy = false;
-        }, () => {
-          t._busy = false;
-        });
-      }
-    };
-    document.addEventListener("pointermove", move);
-    document.addEventListener("pointerup", up);
-    document.addEventListener("pointercancel", up);
-  }
   function feed(t, a, animals) {
     t._busy = true;
+    a._busy = true;
+    clearTimeout(a._eat);
+    a._eat = setTimeout(() => {
+      a._busy = false;
+    }, 1400);
     const ax = parseFloat(a.style.left), ay = parseFloat(a.style.top), food = t.textContent;
     t.animate([{ left: t.style.left, top: t.style.top, transform: "scale(1)" }, { left: ax + "%", top: ay + 2 + "%", transform: "scale(0.3)" }], { duration: 420, easing: "ease-in", fill: "forwards" });
     P.treatsUsed++;
@@ -1644,7 +1610,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       const hint = () => items.forEach((i) => i.classList.toggle("hint", i.dataset.id === target));
       const arm = () => {
         clearTimeout(t);
-        t = setTimeout(() => {
+        t = idleTimer = setTimeout(() => {
           if (!live() || done) return;
           if (!idleOK()) return arm();
           idles++;
@@ -1658,7 +1624,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
         it.onpointerdown = (e) => {
           e.preventDefault();
           e.stopPropagation();
-          if (done || !live()) return;
+          if (done || !live() || locked()) return;
           arm();
           const id = it.dataset.id, rt = Math.round(reactionMs(shownAt)), first = misses === 0;
           logEvent({ tgt: target, pick: id, opts, ok: id === target, try: misses + 1, rt, idles });
@@ -1762,10 +1728,10 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       let idleT;
       const arm = () => {
         clearTimeout(idleT);
-        idleT = setTimeout(() => {
+        idleT = idleTimer = setTimeout(() => {
           if (!live()) return;
           if (!idleOK()) return arm();
-          Voice.say(carry ? "This penguin says ".concat(snd(byId[carry.dataset.id]), ". Which pool?") : "Tap a penguin!");
+          hold(Voice.say(carry ? "This penguin says ".concat(snd(byId[carry.dataset.id]), ". Which pool?") : "Tap a penguin!"));
           arm();
         }, 1e4);
       };
@@ -1779,7 +1745,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
           sfx.pop();
         } else {
           if (!carry) {
-            Voice.say("Tap a penguin first!");
+            hold(Voice.say("Tap a penguin first!"));
             return;
           }
           const d = carry, D = byId[d.dataset.id], pool = g.o;
@@ -1816,14 +1782,14 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       };
       lay.onpointerdown = (e) => {
         var _a2;
-        if (!live()) return;
+        if (!live() || locked()) return;
         arm();
         const r = lay.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
         const pg = e.target.closest(".peng"), pl = e.target.closest(".pool") || ((_a2 = e.target.closest(".sign")) == null ? void 0 : _a2._pool);
         if (pg && !pg._in) {
           const t = "This penguin says ".concat(snd(byId[pg.dataset.id]), ". Which pool?");
           lastPrompt = t;
-          Voice.say(t);
+          hold(Voice.say(t));
           goal = { type: "peng", o: pg };
           tx = pg._x + (pg._x > px ? -6 : 6);
           ty = pg._y - 3;
@@ -1992,11 +1958,11 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
         const hint = () => eggs.forEach((e) => e.classList.toggle("hint", e.dataset.id === target && !e._got));
         const arm = () => {
           clearTimeout(t);
-          t = setTimeout(() => {
+          t = idleTimer = setTimeout(() => {
             if (!live()) return;
             if (!idleOK()) return arm();
             idles++;
-            Voice.say(q);
+            hold(Voice.say(q));
             if (idles >= 2) hint();
             arm();
           }, 9e3);
@@ -2005,7 +1971,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
         eggs.forEach((e) => {
           e.onpointerdown = (ev) => {
             ev.preventDefault();
-            if (e._got || !live()) return;
+            if (e._got || !live() || locked()) return;
             arm();
             if (e.dataset.id === target) {
               const rt = Math.round(reactionMs(since));
@@ -2088,7 +2054,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       let busy = false, t;
       const arm = () => {
         clearTimeout(t);
-        t = setTimeout(() => {
+        t = idleTimer = setTimeout(() => {
           if (!live() || busy) return;
           if (idleOK()) {
             ask(tapTxt);
@@ -2101,7 +2067,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       tiles.forEach((tile) => {
         tile.onpointerdown = async (e) => {
           e.preventDefault();
-          if (busy || !live()) return;
+          if (busy || !live() || locked()) return;
           busy = true;
           clearTimeout(t);
           tiles.forEach((x) => x.classList.remove("hint"));
@@ -2117,6 +2083,9 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   let screenName = "home";
   function showScreen(name) {
     screenName = name;
+    tellSeq++;
+    telling = false;
+    clearTimeout(idleTimer);
     $("#home").hidden = name !== "home";
     $("#game").hidden = name !== "game";
     $("#homeBtn").hidden = name !== "game";
@@ -2203,7 +2172,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
         P.lastGame = g;
         if (L.tired && L.done < L.total) break;
       }
-      logEvent({ lesson: "end", rounds: L.done, tired: L.tired });
+      logEvent({ lesson: "end", rounds: L.done, tired: L.tired, slips: L.slips || 0 });
       await reward();
     } catch (e) {
       if (e !== ABORT) console.error(e);
@@ -2211,60 +2180,28 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
   }
   const PER_ANIMAL = 6;
   const nextAnimal = () => P.stickers.length % ANIMALS.length;
-  function starRow(doneN, popLast) {
-    const row = el("div", "starRow");
-    for (let i = 0; i < PER_ANIMAL; i++) {
-      const s = el("i", i < doneN ? "on" : "");
-      if (i < doneN) s.innerHTML = SVG.star;
-      row.append(s);
-    }
-    const an = el("i", "an", "<span>".concat(ANIMALS[nextAnimal()][0], "</span>"));
-    row.append(an);
-    $("#layer").append(row);
-    if (popLast && doneN) row.children[doneN - 1].animate([{ transform: "scale(0)" }, { transform: "scale(1.5)" }, { transform: "scale(1)" }], { duration: 600, delay: 500, easing: "ease-out", fill: "backwards" });
-  }
   async function reward() {
     applyLesson();
-    P.lessons++;
     P.treatsEarned++;
-    const earned = P.lessons % PER_ANIMAL === 0, idx = earned ? nextAnimal() : -1;
+    const star = !L.slips;
+    if (star) P.lessons++;
+    const earned = star && P.lessons % PER_ANIMAL === 0, idx = earned ? nextAnimal() : -1;
     if (earned) P.stickers.push(idx);
     save();
-    setScene("zoo");
-    const card = obj("prize", '<span class="em">'.concat(earned ? ANIMALS[idx][0] : "⭐", "</span>"), 50, 48, 24);
-    setH(card, 24);
-    popIn(card);
-    const b = el("div", "banner");
-    b.textContent = earned ? "New zoo animal!" : "Lesson done!";
-    b.style.top = "14%";
-    $("#layer").append(b);
-    if (!earned) starRow(P.lessons % PER_ANIMAL, true);
-    const tr = el("div", "treat", foodFor(P.treatsEarned - 1));
-    tr.style.left = "65%";
-    tr.style.top = "30%";
-    tr.style.pointerEvents = "none";
-    $("#layer").append(tr);
-    popIn(tr, 700);
-    confetti(earned ? 90 : 45);
-    sfx.win();
-    let tapped = false;
-    card.onpointerdown = (e) => {
-      e.preventDefault();
-      tapped = true;
-    };
-    await talk(earned ? "You did it! ⟦z:".concat(ANIMALS[idx][1], "⟧") : "Well done!");
-    if (!tapped) {
-      card.classList.add("hint");
-      await new Promise((r) => {
-        card.onpointerdown = (e) => {
-          e.preventDefault();
-          r();
-        };
-        setTimeout(r, 2e4);
-      });
+    if (earned) {
+      setScene("zoo");
+      const card = obj("prize", '<span class="em">'.concat(ANIMALS[idx][0], "</span>"), 50, 48, 24);
+      setH(card, 24);
+      popIn(card);
+      const b = el("div", "banner");
+      b.textContent = "New zoo animal!";
+      b.style.top = "14%";
+      $("#layer").append(b);
+      confetti(90);
+      sfx.win();
+      await talk("You did it! ⟦z:".concat(ANIMALS[idx][1], "⟧"));
+      await wait(600);
     }
-    await sleep(300);
-    chk();
     L = null;
     RUN++;
     renderHome();
@@ -2424,7 +2361,7 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
       const s = S(c.id), [cls, lab] = status(s);
       return '<tr><td class="g">'.concat(c.id, "</td><td>").concat(c.pic, " ").concat(c.word, '</td><td><span class="chip ').concat(cls, '">').concat(lab, '</span></td><td><div class="bar"><i style="width:').concat(Math.round(s.m * 100), '%"></i></div></td><td>').concat(s.ok, "/").concat(s.n, "</td><td>").concat(s.intro ? fmtDays(s.st) : "–", "</td><td>").concat(s.intro && s.n ? ago(s.due) : "–", "</td><td>").concat(mixups(c.id), '</td><td><button class="btn sm" data-hear="').concat(c.id, '">Hear</button> ').concat(isKnown(s) ? "" : '<button class="btn sm" data-know="'.concat(c.id, '">She knows it</button>'), "</td></tr>");
     }).join("");
-    pn.innerHTML = '<div class="pp" role="dialog" aria-label="Grown-ups">\n    <header><h2>Grown-ups</h2><button class="btn primary" id="ppDone">Back to the zoo</button></header>\n    <p class="sum">'.concat(P.lessons, " lessons played (next zoo animal in ").concat(PER_ANIMAL - P.lessons % PER_ANIMAL, ") · ").concat(ids.length, " sounds introduced · ").concat(known, " known. ").concat(nx ? "Next new sound: <b>".concat(nx.id, "</b> (").concat(nx.word, ").") : ids.length < CURRICULUM.length ? "Two-letter sounds unlock once all 26 single letters are known." : "Every sound is unlocked.", '</p>\n    <h3>Settings</h3>\n    <div class="sets">\n      <label for="setPer">Questions per game<select id="setPer">').concat([1, 2, 3, 4, 5, 6].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n      <label for="setGames">Rounds per lesson<select id="setGames">').concat([1, 2, 3, 4, 5].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n    </div>\n    <p class="how">Version: <b>').concat(BUILD === "dev" ? "Claude page" : BUILD, '</b> <button class="btn sm" id="getLatest">Get the latest version</button></p>\n    <h3>Saving</h3>\n    <div id="syncBox"></div>\n    <h3>Her sounds</h3>\n    <p class="how">Charts of how she\'s doing over time, when she plays best and what she mixes up: <a class="btn sm" href="').concat(REPORT_URL, '" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;min-height:0">Open the progress report</a></p>\n    <div class="tbl"><table><thead><tr><th>Sound</th><th>Keyword</th><th>Status</th><th>Mastery</th><th>Right first time</th><th>Memory lasts</th><th>Next review</th><th>Mixed up with</th><th></th></tr></thead><tbody>').concat(rows, '</tbody></table></div>\n    <h3>How it decides what to teach</h3>\n    <p class="how">Only the first tap of each question counts, and how much it counts depends on the question: a right answer from 2 choices could be a lucky guess, so it counts less than one from 4, and a quick tap counts more than a slow one or one after the question was repeated. A wrong pick also lowers the letter she picked a little, and the game remembers which letters she mixes up: it keeps them apart while either is shaky, then puts them side by side once both are fairly solid.</p><p class="how">Each letter has a memory strength (the "Memory lasts" column). Remembering a letter after a gap makes it stronger, and more so the longer the gap; a poor lesson weakens it. Letters come back for review just before she\'d likely forget them. Each lesson focuses on the three letters that most need work (new, shaky or fading). A new letter comes back after 1, 3 and 6 questions, next to letters she knows well. If mistakes pile up late in a lesson, it finishes early with the celebration, and those tired mistakes count less.</p><p class="how">In the penguin game the penguins have nothing on them: tapping one makes it say its sound, and she takes it to the pool with that letter.</p><p class="how">A new letter arrives when every letter so far has had 6 tries, no more than one is shaky, and fewer than 4 are still being learned. A letter still shaky after 20 tries stops holding new ones back. Two-letter sounds (sh, ch, ee…) wait until all 26 single letters are known. Every answer is also logged on our server so the game can be tuned. Progress is saved on this device').concat(cloudRef ? " and to your Claude account, so it follows you between devices" : Sync.off ? "" : " and on our server, so every device that plays shares it", '.</p>\n    <h3>Start again</h3>\n    <p><button class="btn danger" id="reset">Erase all progress</button></p>\n  </div>');
+    pn.innerHTML = '<div class="pp" role="dialog" aria-label="Grown-ups">\n    <header><h2>Grown-ups</h2><button class="btn primary" id="ppDone">Back to the zoo</button></header>\n    <p class="sum">'.concat(P.lessons, " stars earned (next zoo animal in ").concat(PER_ANIMAL - P.lessons % PER_ANIMAL, ") · ").concat(ids.length, " sounds introduced · ").concat(known, " known. ").concat(nx ? "Next new sound: <b>".concat(nx.id, "</b> (").concat(nx.word, ").") : ids.length < CURRICULUM.length ? "Two-letter sounds unlock once all 26 single letters are known." : "Every sound is unlocked.", '</p>\n    <h3>Settings</h3>\n    <div class="sets">\n      <label for="setPer">Questions per game<select id="setPer">').concat([1, 2, 3, 4, 5, 6].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n      <label for="setGames">Rounds per lesson<select id="setGames">').concat([1, 2, 3, 4, 5].map((v) => "<option>".concat(v, "</option>")).join(""), '</select></label>\n    </div>\n    <p class="how">Version: <b>').concat(BUILD === "dev" ? "Claude page" : BUILD, '</b> <button class="btn sm" id="getLatest">Get the latest version</button></p>\n    <h3>Saving</h3>\n    <div id="syncBox"></div>\n    <h3>Her sounds</h3>\n    <p class="how">Charts of how she\'s doing over time, when she plays best and what she mixes up: <a class="btn sm" href="').concat(REPORT_URL, '" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;min-height:0">Open the progress report</a></p>\n    <div class="tbl"><table><thead><tr><th>Sound</th><th>Keyword</th><th>Status</th><th>Mastery</th><th>Right first time</th><th>Memory lasts</th><th>Next review</th><th>Mixed up with</th><th></th></tr></thead><tbody>').concat(rows, '</tbody></table></div>\n    <h3>How it decides what to teach</h3>\n    <p class="how">Only the first tap of each question counts, and how much it counts depends on the question: a right answer from 2 choices could be a lucky guess, so it counts less than one from 4, and a quick tap counts more than a slow one or one after the question was repeated. A wrong pick also lowers the letter she picked a little, and the game remembers which letters she mixes up: it keeps them apart while either is shaky, then puts them side by side once both are fairly solid.</p><p class="how">Each letter has a memory strength (the "Memory lasts" column). Remembering a letter after a gap makes it stronger, and more so the longer the gap; a poor lesson weakens it. Letters come back for review just before she\'d likely forget them. Each lesson focuses on the three letters that most need work (new, shaky or fading). A new letter comes back after 1, 3 and 6 questions, next to letters she knows well. If mistakes pile up late in a lesson, it finishes early with the celebration, and those tired mistakes count less.</p><p class="how">She moves along the path on the home screen only when every question in a game was right on the first try. After a slip she still finishes the game and gets a treat for her animals, but stays on the same spot.</p><p class="how">In the penguin game the penguins have nothing on them: tapping one makes it say its sound, and she takes it to the pool with that letter.</p><p class="how">A new letter arrives when every letter so far has had 6 tries, no more than one is shaky, and fewer than 4 are still being learned. A letter still shaky after 20 tries stops holding new ones back. Two-letter sounds (sh, ch, ee…) wait until all 26 single letters are known. Every answer is also logged on our server so the game can be tuned. Progress is saved on this device').concat(cloudRef ? " and to your Claude account, so it follows you between devices" : Sync.off ? "" : " and on our server, so every device that plays shares it", '.</p>\n    <h3>Start again</h3>\n    <p><button class="btn danger" id="reset">Erase all progress</button></p>\n  </div>');
     const sp = $("#setPer");
     sp.value = String(P.settings.perGame);
     sp.onchange = () => {
@@ -2517,7 +2454,9 @@ td.g{font-family:Andika,sans-serif;font-weight:700;font-size:22px}
     holdButton($("#homeBtn"), 1e3, exitLesson);
     $("#sayBtn").onpointerdown = (e) => {
       e.preventDefault();
+      if (locked()) return;
       if ($("#sayBtn").classList.contains("stop") && Voice.speaking()) Voice.stop();
+      else if (L && !L.zoo && lastPrompt) hold(Voice.say(lastPrompt));
       else Voice.say(lastPrompt);
     };
     renderHome();

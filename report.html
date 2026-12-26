@@ -179,7 +179,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     var tiles = [
       { k: 'Sounds known', v: known + ' <small>of ' + ids.length + ' met</small>', n: ids.length ? 'Learning ' + (ids.length - known) + ' right now' : 'None yet' },
       { k: 'Right first time, last 7 days', v: week.length ? pct(weekOk / week.length) : '—', n: week.length ? weekOk + ' of ' + week.length + ' questions' : 'No answers this week yet' },
-      { k: 'Lessons done', v: String(lessons), n: 'Next zoo animal in ' + toAnimal + (toAnimal === 1 ? ' lesson' : ' lessons') },
+      { k: 'Stars earned', v: String(lessons), n: 'Next zoo animal in ' + toAnimal + (toAnimal === 1 ? ' star' : ' stars') + ' (a star needs every answer right first time)' },
       { k: 'Her zoo', v: animals + ' <small>' + (animals === 1 ? 'animal' : 'animals') + '</small>', n: treats ? treats + (treats === 1 ? ' treat' : ' treats') + ' waiting to feed them' : 'No treats waiting' }
     ];
     $('#tiles').innerHTML = tiles.map(function (t) { return '<div class="tile"><div class="k">' + t.k + '</div><div class="v">' + t.v + '</div><div class="n">' + esc(t.n) + '</div></div>'; }).join('');
